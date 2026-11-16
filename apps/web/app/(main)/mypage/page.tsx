@@ -262,7 +262,7 @@ export default function MyPage() {
           {/* 입고 진행현황 */}
           <button
             type="button"
-            onClick={() => router.push("/pickup/history")}
+            onClick={() => router.push("/storage")}
             className="bg-white rounded-2xl p-4 shadow-sm text-left active:bg-gray-50 transition-colors"
           >
             <div className="flex items-start justify-between mb-2">
@@ -281,7 +281,7 @@ export default function MyPage() {
           {/* 출고·배송현황 */}
           <button
             type="button"
-            onClick={() => router.push("/orders")}
+            onClick={() => router.push("/shipping")}
             className="bg-white rounded-2xl p-4 shadow-sm text-left active:bg-gray-50 transition-colors"
           >
             <div className="flex items-start justify-between mb-2">

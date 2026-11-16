@@ -40,6 +40,7 @@ export interface OrderSummary {
   packaging_type: string;
   packaging_fee: number;
   shipping_fee: number;
+  storage_fee?: number | null;
   total_amount: number;
   payment_status: string;
   recipient_name: string | null;

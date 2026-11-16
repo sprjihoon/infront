@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, ChevronRight, Package } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 
 export default function InboundPage() {
   const router = useRouter();
@@ -99,27 +99,6 @@ export default function InboundPage() {
           </div>
         </button>
         </div>
-
-        <p className="text-xs font-bold text-gray-400 mt-8 mb-3">포장</p>
-        <button
-          type="button"
-          disabled={opening !== null}
-          onClick={() => router.push("/inbound/box")}
-          className="w-full bg-white rounded-2xl border border-gray-100 hover:border-amber-300 active:scale-[0.98] transition-all shadow-sm text-left disabled:opacity-60"
-        >
-          <div className="flex items-center gap-3 px-4 py-3.5">
-            <div className="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
-              <Package size={22} className="text-amber-600" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-gray-900">박스가 필요해요</p>
-              <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-                우체국 1호~5호를 구입합니다. 포장이 끝나면 배송이나 보관으로 다시 신청합니다.
-              </p>
-            </div>
-            <ChevronRight size={16} className="text-gray-300 shrink-0" />
-          </div>
-        </button>
       </div>
     </div>
   );

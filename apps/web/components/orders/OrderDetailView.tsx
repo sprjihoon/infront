@@ -404,15 +404,17 @@ export default function OrderDetailView({
       {/* 금액 */}
       <div className="bg-white rounded-2xl p-4 shadow-sm space-y-1.5">
         <div className="flex justify-between text-xs text-gray-500">
+          <span>보관료</span>
+          <span>{Number(order.storage_fee ?? 0).toLocaleString()}원</span>
+        </div>
+        <div className="flex justify-between text-xs text-gray-500">
+          <span>작업비</span>
+          <span>{order.packaging_fee.toLocaleString()}원</span>
+        </div>
+        <div className="flex justify-between text-xs text-gray-500">
           <span>배송비</span>
           <span>{order.shipping_fee.toLocaleString()}원</span>
         </div>
-        {order.packaging_fee > 0 && (
-          <div className="flex justify-between text-xs text-gray-500">
-            <span>포장 서비스</span>
-            <span>{order.packaging_fee.toLocaleString()}원</span>
-          </div>
-        )}
         {(order.extra_fee ?? 0) > 0 && (
           <div className="flex justify-between text-xs text-gray-500">
             <span>추가 요금</span>

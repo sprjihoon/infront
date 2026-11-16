@@ -73,7 +73,24 @@ export default function HomeClient() {
         </div>
       </div>
 
-      {isLoggedIn && <ActionDashboard />}
+      {isLoggedIn ? (
+        <ActionDashboard />
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/inbound"
+            className="flex items-center justify-center rounded-2xl bg-brand-600 py-4 text-sm font-bold text-white"
+          >
+            접수
+          </Link>
+          <Link
+            href="/shipping"
+            className="flex items-center justify-center rounded-2xl bg-white py-4 text-sm font-bold text-gray-900 shadow-sm"
+          >
+            출고
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

@@ -1193,31 +1193,11 @@ function PickupPageInner() {
               </div>
             ) : (
             <div className="space-y-3">
-              <div className="flex items-center gap-1.5">
-                <Archive size={15} className="text-gray-500 shrink-0" />
-                <p className="text-sm font-bold text-gray-700">보관 안내</p>
-              </div>
-
-              {/* 기본 보관 방식: 단기보관 */}
-              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">기본 적용</span>
-                  <p className="text-sm font-bold text-blue-800">기본 보관 방식: 단기보관</p>
-                </div>
-                <ul className="space-y-1.5">
-                  <li className="flex items-start gap-1.5 text-xs text-blue-700">
-                    <span className="mt-1 w-1 h-1 rounded-full bg-blue-400 shrink-0" />
-                    입고 후 출고 전까지 단기보관으로 자동 처리됩니다.
-                  </li>
-                  <li className="flex items-start gap-1.5 text-xs text-blue-700">
-                    <span className="mt-1 w-1 h-1 rounded-full bg-blue-400 shrink-0" />
-                    <span><span className="font-bold">입고일 기준 3일간 무료</span> — 3일 이내 출고 신청 시 보관료가 발생하지 않습니다.</span>
-                  </li>
-                  <li className="flex items-start gap-1.5 text-xs text-blue-700">
-                    <span className="mt-1 w-1 h-1 rounded-full bg-blue-400 shrink-0" />
-                    입고일 기준 4일째부터 주 단위 보관료가 발생하며, 출고 신청 시 배송비와 함께 결제됩니다.
-                  </li>
-                </ul>
+              <div className="rounded-xl border border-gray-100 bg-white px-4 py-3.5">
+                <p className="text-sm font-bold text-gray-900">배송으로 접수합니다</p>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  센터에 도착하면 출고를 기다립니다. 입고 후 7일은 크기와 관계없이 무료입니다. 국내·해외는 출고할 때 고릅니다.
+                </p>
               </div>
 
               {/* 보관함 선택 / 장기보관 신청 */}

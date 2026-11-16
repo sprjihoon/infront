@@ -47,13 +47,29 @@ export default function ActionDashboard() {
 
   const cards = buildActionCards(data.parcels, data.orders);
   if (cards.length === 0) {
-    return null;
+    return (
+      <div className="grid grid-cols-2 gap-3">
+        <Link
+          href="/inbound"
+          className="flex items-center justify-center rounded-2xl bg-brand-600 py-4 text-sm font-bold text-white active:scale-[0.98] transition-transform"
+        >
+          접수
+        </Link>
+        <Link
+          href="/shipping"
+          className="flex items-center justify-center rounded-2xl bg-white py-4 text-sm font-bold text-gray-900 shadow-sm active:scale-[0.98] transition-transform"
+        >
+          출고
+        </Link>
+      </div>
+    );
   }
 
+  const card = cards[0];
   return (
     <div className="space-y-2.5">
       <h2 className="text-sm font-bold text-gray-700 tracking-tight">진행현황</h2>
-      {cards.map((card) => (
+      {[card].map((card) => (
         <div
           key={card.id}
           className={`rounded-2xl p-4 ${

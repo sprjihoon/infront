@@ -39,7 +39,9 @@ export async function GET(req: NextRequest) {
     .order("created_at", { ascending: false });
 
   if (shippable) {
-    query = query.eq("is_shippable", true);
+    query = query
+      .eq("is_shippable", true)
+      .not("status", "in", "(SHIPPED,RETURNED,PICKUP_CANCELLED,DISPOSED)");
   }
 
   const { data: parcels } = await query;

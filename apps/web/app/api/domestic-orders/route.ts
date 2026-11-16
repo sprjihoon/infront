@@ -116,11 +116,12 @@ export async function POST(req: NextRequest) {
     .select('id, status, is_shippable, customer_id')
     .in('id', parcel_ids);
 
+  const { isParcelShippable } = await import("@/lib/parcel-shippable");
   for (const p of parcels ?? []) {
     if (String(p.customer_id) !== String(customer.id)) {
       return NextResponse.json({ error: '본인 소유의 물품만 선택할 수 있습니다.' }, { status: 403 });
     }
-    if (p.status !== 'INBOUND' || !p.is_shippable) {
+    if (!isParcelShippable(p)) {
       return NextResponse.json(
         { error: '출고 가능 상태인 물품만 선택할 수 있습니다.' },
         { status: 400 },

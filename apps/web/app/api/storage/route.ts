@@ -60,35 +60,21 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json() as {
     storage_name?: string;
-    storage_mode: "short_term" | "long_term";
+    storage_mode?: string;
     /** 레거시 청구 플랜 S/M/L/XL, 또는 storage_types.code (MINI/STANDARD/…) */
     plan_type?: string;
     storage_type_id?: string;
     status?: string;
   };
 
-  if (!body.storage_mode) {
-    return NextResponse.json({ error: "storage_mode 는 필수입니다." }, { status: 400 });
+  if (body.storage_mode !== "long_term") {
+    return NextResponse.json(
+      { error: "주 단위 단기보관은 열지 않습니다. 보관은 장기보관으로 신청해 주세요." },
+      { status: 400 },
+    );
   }
 
   const BILLING_PLAN_TYPES = new Set(["S", "M", "L", "XL"]);
-
-  // 장기보관 고객은 단기보관함 별도 생성 불가
-  if (body.storage_mode === "short_term") {
-    const { data: hasLongTerm } = await supabase
-      .from("customer_storages")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("storage_mode", "long_term")
-      .neq("status", "CANCELLED")
-      .maybeSingle();
-    if (hasLongTerm) {
-      return NextResponse.json(
-        { error: "장기보관 이용 중에는 단기보관함을 별도로 생성할 수 없습니다. 기존 장기보관함을 이용해주세요." },
-        { status: 409 }
-      );
-    }
-  }
 
   // plan_type FK → storage_plan_config (S/M/L/XL)
   // 화면에서 고르는 값은 storage_types.code (MINI/STANDARD/…) → storage_type_id
@@ -155,8 +141,7 @@ export async function POST(request: NextRequest) {
       capacity_score: capacityScore,
       monthly_amount: monthlyAmount,
       status: initStatus,
-      short_term_started_at:
-        body.storage_mode === "short_term" ? new Date().toISOString() : null,
+      short_term_started_at: null,
     })
     .select()
     .single();

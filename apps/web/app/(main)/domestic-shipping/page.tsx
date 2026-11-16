@@ -10,6 +10,8 @@ import { createClient } from "@/lib/supabase/client";
 import { AddressSearchButton } from "@/components/ui/AddressSearchButton";
 import { useFlowMode } from "@/lib/flow-mode";
 import { CARD_THEME_MAP } from "@/app/(main)/storage/constants";
+import { isParcelShippable } from "@/lib/parcel-shippable";
+import { OutboundBill } from "@/components/outbound/OutboundBill";
 
 // ── 타입 ──────────────────────────────────────────────────────
 interface PreInvoiceItem { name_en: string; quantity: number; unit_price_usd: number; }
@@ -21,6 +23,7 @@ interface Parcel {
   sender_address: string | null;
   weight_actual: number | null;
   status: string;
+  is_shippable?: boolean | null;
   pre_invoice_items: PreInvoiceItem[] | null;
   customer_storage_id?: string | null;
 }
@@ -135,7 +138,7 @@ function DomesticShippingContent() {
       const sMap = new Map<string, { storage_name: string; card_color: string | null }>();
       for (const s of storageData ?? []) sMap.set(s.id, { storage_name: s.storage_name, card_color: s.card_color });
       setStorageMap(sMap);
-      setShippableParcels(parcels);
+      setShippableParcels(parcels.filter((p) => isParcelShippable(p)));
     }
     setLoadingParcels(false);
     loadingRef.current = false;
@@ -150,9 +153,10 @@ function DomesticShippingContent() {
       const [{ data: parcelData }, { data: addrData }] = await Promise.all([
         supabase
           .from("parcels")
-          .select("id, tracking_no, sender_name, sender_address, status, weight_actual, pre_invoice_items")
+          .select("id, tracking_no, sender_name, sender_address, status, weight_actual, pre_invoice_items, is_shippable")
           .in("id", urlParcelIds)
-          .eq("customer_id", user.id),
+          .eq("customer_id", user.id)
+          .eq("is_shippable", true),
         supabase
           .from("customer_addresses")
           .select("id, label, name, phone, zipcode, address, address_detail, is_default")
@@ -160,7 +164,7 @@ function DomesticShippingContent() {
           .eq("type", "pickup")
           .order("is_default", { ascending: false }),
       ]);
-      if (parcelData) setShippableParcels(parcelData);
+      if (parcelData) setShippableParcels(parcelData.filter((p) => isParcelShippable(p)));
       setLoadingParcels(false);
       const defAddr = (addrData ?? []).find((a) => a.is_default) ?? addrData?.[0];
       if (defAddr) {
@@ -1034,6 +1038,16 @@ function DomesticShippingContent() {
                 </div>
               )}
             </div>
+
+            <OutboundBill
+              parcelIds={
+                urlParcelIds.length > 0
+                  ? urlParcelIds
+                  : [...new Set(boxes.flatMap((box) => box.items.map((item) => item.key.split("__")[0])))]
+              }
+              workFee={packagingFee}
+              shippingFee={null}
+            />
 
             {/* 배송 수단 */}
             <div className="bg-blue-50 rounded-2xl p-4 border border-blue-100 flex items-center gap-3">

@@ -198,7 +198,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '유효하지 않은 물품이 포함되어 있습니다.' }, { status: 400 });
     }
 
-    const notShippable = parcels.filter((p) => !(p.status === 'INBOUND' && p.is_shippable === true));
+    const { isParcelShippable } = await import("@/lib/parcel-shippable");
+    const notShippable = parcels.filter((p) => !isParcelShippable(p));
     if (notShippable.length > 0) {
       return NextResponse.json(
         { error: '입고·검수 완료된 물품만 출고 신청할 수 있습니다.' },
@@ -439,7 +440,7 @@ export async function POST(req: NextRequest) {
 const ORDER_DETAIL_SELECTS = [
   // 1) 풀 스키마
   `id, order_no, status, shipping_method, packaging_type,
-   packaging_fee, shipping_fee, extra_fee, total_amount, payment_status,
+   packaging_fee, shipping_fee, storage_fee, extra_fee, total_amount, payment_status,
    recipient_name, recipient_phone, recipient_address, recipient_country,
    recipient_addr1, recipient_addr2, recipient_addr3, recipient_zip, recipient_email,
    customs_value, insurance_enabled, insurance_amount,

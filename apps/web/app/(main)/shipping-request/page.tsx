@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isParcelShippable } from "@/lib/parcel-shippable";
+import { OutboundBill } from "@/components/outbound/OutboundBill";
 import { CARD_THEME_MAP } from "@/app/(main)/storage/constants";
 import OverseasAddressPicker, { OverseasAddressValue } from "@/components/ui/OverseasAddressPicker";
 import { useFlowMode } from "@/lib/flow-mode";
@@ -182,7 +183,8 @@ function ShippingRequestContent() {
           .from("parcels")
           .select("id, tracking_no, sender_name, sender_address, status, weight_actual, notes, pre_invoice_items, is_shippable")
           .in("id", urlParcelIds)
-          .eq("customer_id", user.id),
+          .eq("customer_id", user.id)
+          .eq("is_shippable", true),
         supabase
           .from("customer_addresses")
           .select("id, label, name, phone, country_code, overseas_addr1, overseas_addr2, overseas_addr3, overseas_zip, email, is_default")
@@ -270,7 +272,7 @@ function ShippingRequestContent() {
       const sMap = new Map<string, { storage_name: string; card_color: string | null }>();
       for (const s of storageData ?? []) sMap.set(s.id, { storage_name: s.storage_name, card_color: s.card_color });
       // customer_storage_id가 없는 파셀에 단일 스토리지 자동 매핑 (먼저 처리 후 setState)
-      let filtered = (parcelData ?? []).filter((p) => !reserved.has(p.id));
+      let filtered = (parcelData ?? []).filter((p) => isParcelShippable(p) && !reserved.has(p.id));
       if (sMap.size === 1) {
         const singleId = [...sMap.keys()][0];
         filtered = filtered.map((p) => p.customer_storage_id ? p : { ...p, customer_storage_id: singleId });
@@ -1391,6 +1393,8 @@ function ShippingRequestContent() {
               <span className="text-sm text-gray-600">총 신고 금액</span>
               <span className="text-sm font-bold text-gray-900">USD {customsValue.toFixed(2)}</span>
             </div>
+
+            <OutboundBill parcelIds={parcelIds} workFee={packagingFee} shippingFee={null} />
 
             {usRequiresEmsPremium && (
               <div className="bg-violet-50 border border-violet-200 rounded-xl px-4 py-3 text-xs text-violet-900 leading-relaxed">

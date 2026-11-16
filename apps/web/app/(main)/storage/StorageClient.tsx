@@ -78,19 +78,6 @@ const PARCEL_STATUS_DISPLAY: Record<string, { label: string; color: string }> = 
 };
 
 /* ─── 유틸 ──────────────────────────────────────── */
-const FREE_DAYS = 3;
-
-function calcFreeInfo(startedAt: string | null) {
-  if (!startedAt) return { inFreePeriod: true, freeDaysLeft: FREE_DAYS, billableWeeks: 0 };
-  const days = Math.floor((Date.now() - new Date(startedAt).getTime()) / 86400000);
-  const inFreePeriod = days < FREE_DAYS;
-  return {
-    inFreePeriod,
-    freeDaysLeft: Math.max(0, FREE_DAYS - days),
-    billableWeeks: inFreePeriod ? 0 : Math.ceil((days - FREE_DAYS + 1) / 7),
-  };
-}
-
 function ProgressBar({ percent }: { percent: number }) {
   const p = Math.min(Math.max(percent, 0), 100);
   const color = p >= 90 ? "bg-red-500" : p >= 70 ? "bg-orange-400" : "bg-brand-500";
@@ -829,7 +816,7 @@ type CardTheme = { bg: string; accent: string };
 function StorageCard({
   storage: s,
   itemCount,
-  locationSummary,
+  locationSummary: _locationSummary,
   storageItems,
   theme,
   isActive,
@@ -849,30 +836,20 @@ function StorageCard({
   onCapacity: () => void;
   onRename: () => void;
 }) {
-  const freeInfo    = s.storage_mode === "short_term" ? calcFreeInfo(s.short_term_started_at) : null;
   const isShortTerm = s.storage_mode === "short_term";
   const isShipping = s.storage_mode === "shipping";
-  const weeklyFee   = locationSummary?.total_weekly_fee ?? s.storage_plan_config?.weekly_rate ?? 0;
   const usagePct    = Math.round(s.usage_percent ?? 0);
   const typeCode    = isShipping ? "SHIPPING" : (s.storage_types?.code ?? "DEFAULT");
   const typeName    = isShipping ? "배송전용 블록" : (s.storage_types?.name ?? s.plan_type ?? "-");
 
-  const mainFee = isShipping
+  const mainFee = isShipping || isShortTerm
     ? 0
-    : isShortTerm
-    ? (freeInfo?.inFreePeriod ? 0 : weeklyFee)
-    : s.monthly_amount ?? weeklyFee;
-  const mainFeeLabel = isShipping
+    : s.monthly_amount ?? 0;
+  const mainFeeLabel = isShipping || isShortTerm
     ? "출고 때"
-    : isShortTerm
-    ? (freeInfo?.inFreePeriod ? "FREE" : mainFee.toLocaleString())
     : mainFee > 0 ? mainFee.toLocaleString() : "-";
-  const mainUnit = isShipping
-    ? ""
-    : isShortTerm
-    ? (freeInfo?.inFreePeriod ? "" : "/주")
-    : "/월";
-  const freeBadge = freeInfo?.inFreePeriod ? `+${freeInfo.freeDaysLeft}일 무료` : null;
+  const mainUnit = isShipping || isShortTerm ? "" : "/월";
+  const freeBadge = null;
 
   const accentColor = theme.accent;
 
@@ -1114,10 +1091,8 @@ function CapacityChangeSheet({
     const isSelected = selected === t.id;
     const diff       = isUp ? `+${(vol - currentVolume).toFixed(1)}L` : `-${(currentVolume - vol).toFixed(1)}L`;
 
-    // 단기 보관 = 주단위 요금, 장기 보관 = 월단위 요금
-    const isShortTerm = storage.storage_mode === "short_term";
-    const fee         = isShortTerm ? t.price_per_week : (t.price_per_month ?? t.price_per_week);
-    const feeUnit     = isShortTerm ? "/주" : (t.price_per_month != null ? "/월" : "/주");
+    const fee         = t.price_per_month;
+    const feeUnit     = "/월";
 
     return (
       <button

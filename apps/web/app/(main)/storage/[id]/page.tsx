@@ -6,7 +6,7 @@ import {
   ArrowLeft, Package, RefreshCw,
   CheckCircle, Clock, AlertTriangle,
   XCircle, Archive, Edit3, X, Check,
-  CreditCard, Loader2, TruckIcon, Camera,
+  CreditCard, Loader2, Camera,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PayPalCheckoutButtons } from "@/app/shop/components/PayPalCheckoutButtons";
@@ -121,20 +121,6 @@ function CapacityBar({ percent }: { percent: number }) {
       <div className={`${color} h-2.5 rounded-full transition-all`} style={{ width: `${p}%` }} />
     </div>
   );
-}
-
-const FREE_DAYS = 3;
-
-function calcFreeInfo(startedAt: string | null) {
-  if (!startedAt) return { daysElapsed: 0, freeDaysLeft: FREE_DAYS, inFreePeriod: true, billableWeeks: 0, billingStartDate: null as string | null };
-  const started = new Date(startedAt);
-  const daysElapsed = Math.floor((Date.now() - started.getTime()) / (24 * 60 * 60 * 1000));
-  const freeDaysLeft = Math.max(0, FREE_DAYS - daysElapsed);
-  const inFreePeriod = daysElapsed < FREE_DAYS;
-  const billableWeeks = inFreePeriod ? 0 : Math.ceil((daysElapsed - FREE_DAYS + 1) / 7);
-  const billingStartDate = new Date(started.getTime() + FREE_DAYS * 24 * 60 * 60 * 1000)
-    .toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
-  return { daysElapsed, freeDaysLeft, inFreePeriod, billableWeeks, billingStartDate };
 }
 
 function calcWeeksUsed(startedAt: string | null): number {
@@ -285,7 +271,6 @@ export default function StorageDetailPage() {
   const sCfg = STORAGE_STATUS_CONFIG[storage.status] ?? STORAGE_STATUS_CONFIG.ACTIVE;
   const SIcon = sCfg.icon;
   const planLabel = storage.storage_plan_config?.label_ko ?? storage.plan_type ?? "-";
-  const freeInfo = storage.storage_mode === "short_term" ? calcFreeInfo(storage.short_term_started_at) : null;
 
   /* 블록 타입 (헤더 + 카드 공용) */
   const PT_MAP_TOP: Record<string, string> = {
@@ -295,7 +280,6 @@ export default function StorageDetailPage() {
   const topTypeCode = storage.storage_types?.code ?? PT_MAP_TOP[storage.plan_type ?? ""] ?? "DEFAULT";
   const TYPE_KO_TOP: Record<string, string> = { MINI: "파인트블록", STANDARD: "싱글블록", LONG: "더블블록", XL: "패밀리블록", OVERSIZE: "하프블록" };
   const topTypeName = storage.storage_types?.name ?? TYPE_KO_TOP[topTypeCode] ?? planLabel;
-  const weeksUsed = freeInfo?.billableWeeks ?? calcWeeksUsed(storage.short_term_started_at);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -328,7 +312,7 @@ export default function StorageDetailPage() {
             </button>
           )}
           <p className="text-xs text-gray-400">
-            {storage.storage_mode === "short_term" ? "단기보관" : "장기보관"}
+            장기보관
             {topTypeName !== "-" && ` · ${topTypeName}`}
           </p>
         </div>
@@ -359,17 +343,11 @@ export default function StorageDetailPage() {
             ? storage.card_color
             : CARD_THEME_KEYS[parseInt(storage.id.replace(/-/g, "").slice(0, 8), 16) % CARD_THEME_KEYS.length];
           const theme = CARD_THEME_MAP[themeKey];
-          const isShortTerm = storage.storage_mode === "short_term";
-          const weeklyFee = storage.storage_plan_config?.weekly_rate ?? 0;
-          const mainFee = isShortTerm
-            ? (freeInfo?.inFreePeriod ? 0 : weeklyFee)
-            : storage.monthly_amount ?? weeklyFee;
-          const mainFeeLabel = isShortTerm
-            ? (freeInfo?.inFreePeriod ? "FREE" : mainFee.toLocaleString())
-            : mainFee > 0 ? mainFee.toLocaleString() : "-";
-          const mainUnit = isShortTerm ? (freeInfo?.inFreePeriod ? "" : "/주") : "/월";
+          const mainFee = storage.monthly_amount ?? 0;
+          const mainFeeLabel = mainFee > 0 ? mainFee.toLocaleString() : "-";
+          const mainUnit = "/월";
           const usagePct = Math.round(storage.usage_percent ?? 0);
-          const badgeText = freeInfo?.inFreePeriod ? `+${freeInfo.freeDaysLeft}일 무료` : `${usagePct}%`;
+          const badgeText = `${usagePct}%`;
           const itemCount = parcels.length;
 
           /* typeCode: storage_types.code 우선, 없으면 plan_type 매핑 (메인 캐러셀과 동일 로직) */
@@ -382,7 +360,7 @@ export default function StorageDetailPage() {
           const BlockComp   = BLOCK_SVG_MAP[typeCode] ?? Block2SVG;
           const blockLight  = shadeColor(accentColor, 1.6);
           const blockDark   = shadeColor(accentColor, 0.45);
-          const freeBadge   = freeInfo?.inFreePeriod ? `+${freeInfo.freeDaysLeft}일 무료` : null;
+          const freeBadge = null;
           const BLOCK_SIZES: Record<string, number> = { MINI: 80, STANDARD: 96, LONG: 110, XL: 124, OVERSIZE: 140, DEFAULT: 96 };
           const bSize = BLOCK_SIZES[typeCode] ?? 96;
 
@@ -480,7 +458,7 @@ export default function StorageDetailPage() {
                     style={{ background: accentColor }}
                     onClick={() => {
                       if (shippableParcels.length === 0) { alert("출고 가능한 물품이 없습니다."); return; }
-                      setShowReleaseSheet(true);
+                      router.push("/shipping");
                     }}
                   >
                     출고하기
@@ -510,30 +488,6 @@ export default function StorageDetailPage() {
               문의: support@infront.kr
             </p>
           </div>
-        )}
-
-        {/* 단기보관 — 출고 요청 + 정산 버튼 */}
-        {storage.storage_mode === "short_term" &&
-          storage.status === "ACTIVE" &&
-          shippableParcels.length > 0 && (
-            <button
-              onClick={() => setShowReleaseSheet(true)}
-              className="w-full bg-brand-600 text-white rounded-2xl px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-bold shadow-sm"
-            >
-              <TruckIcon size={16} />
-              출고 요청 및 보관료 정산
-            </button>
-          )}
-
-        {/* 단기보관 — 장기 전환 유도 */}
-        {storage.storage_mode === "short_term" && storage.status === "ACTIVE" && (
-          <button
-            onClick={() => setShowConvertSheet(true)}
-            className="w-full bg-white border-2 border-brand-200 text-brand-700 rounded-2xl px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-bold hover:bg-brand-50 transition-colors"
-          >
-            <Archive size={16} />
-            장기보관으로 전환하기
-          </button>
         )}
 
         {/* 블록 합치기 배너 */}
@@ -1218,11 +1172,7 @@ function CapacityChangeSheet({
                           <p className={`text-sm font-bold ${isSelected ? "text-brand-600" : disabled ? "text-gray-300" : "text-gray-700"}`}>
                             {t.price_per_month.toLocaleString()}원/월
                           </p>
-                        ) : (
-                          <p className={`text-sm font-bold ${isSelected ? "text-brand-600" : disabled ? "text-gray-300" : "text-gray-700"}`}>
-                            {t.price_per_week.toLocaleString()}원/주
-                          </p>
-                        )}
+                        ) : null}
                       </div>
                     </button>
                   );
@@ -1398,11 +1348,6 @@ function ConvertToLongTermSheet({
                         {p.monthly_amount != null && (
                           <p className={`text-sm font-bold ${isSelected ? "text-brand-600" : "text-gray-700"}`}>
                             {p.monthly_amount.toLocaleString()}원/월
-                          </p>
-                        )}
-                        {p.weekly_rate != null && (
-                          <p className="text-xs text-gray-400">
-                            ({p.weekly_rate.toLocaleString()}원/주)
                           </p>
                         )}
                       </div>
