@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isParcelShippable } from "@/lib/parcel-shippable";
+import { parseSendService, bookService } from "@/lib/send-intent";
 import { OutboundBill } from "@/components/outbound/OutboundBill";
 import { CARD_THEME_MAP } from "@/app/(main)/storage/constants";
 import OverseasAddressPicker, { OverseasAddressValue } from "@/components/ui/OverseasAddressPicker";
@@ -156,7 +157,12 @@ function ShippingRequestContent() {
   const [customerId, setCustomerId] = useState<string | null>(null);
 
   // 배송 옵션
-  const [shippingMethod, setShippingMethod] = useState<"EMS" | "EMS_PREMIUM" | "KPACKET">("EMS");
+  const [shippingMethod, setShippingMethod] = useState<"EMS" | "EMS_PREMIUM" | "KPACKET">(
+    () => {
+      const parsed = parseSendService(searchParams.get("service"));
+      return parsed ? bookService(parsed) : "EMS";
+    },
+  );
   const [packOpts, setPackOpts] = useState({ safe_pack: false, repack: false, consolidate: false });
   const [packNote, setPackNote] = useState("");
   const [addonServiceSet, setAddonServiceSet] = useState<Set<string>>(new Set());

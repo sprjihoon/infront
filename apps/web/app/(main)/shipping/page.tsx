@@ -84,7 +84,8 @@ export default function ShippingHubPage() {
         <div className="flex gap-3 bg-amber-50 border border-amber-100 rounded-xl p-4">
           <Info size={16} className="text-amber-500 shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 leading-relaxed">
-            센터에 도착해 보낼 수 있는 물건을 고릅니다. 국내와 해외는 여기서 나뉩니다.
+            센터에 도착해 보낼 수 있는 물건을 고릅니다. 아직 없으면 해외 보내기에서 먼저 접수합니다.{" "}
+            <Link href="/send" className="font-bold underline">해외로 보내기</Link>
           </p>
         </div>
       </div>

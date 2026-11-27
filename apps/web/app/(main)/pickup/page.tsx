@@ -52,6 +52,7 @@ import {
   type PickupBoxSizeCode,
 } from "@/lib/epost/pickup-boxes";
 import { useFlowMode } from "@/lib/flow-mode";
+import SendIntentBanner, { useSendIntentPrefill } from "@/components/send/SendIntentBanner";
 import { validatePreInvoiceItems } from "@/lib/pre-invoice-validation";
 
 const STEP_LABELS = ["수거 정보", "물품 내역", "확인 및 신청"] as const;
@@ -142,6 +143,7 @@ function PickupPageInner() {
   const [itemsOpen, setItemsOpen]       = useState(true);
   const [itemCondition, setItemCondition] = useState<"NEW" | "USED">("NEW");
   const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([newItem()]);
+  useSendIntentPrefill(setNotes, setInvoiceItems);
   const [specialsOpenKeys, setSpecialsOpenKeys] = useState<Set<string>>(new Set());
   const [showStep2FieldErrors, setShowStep2FieldErrors] = useState(false);
   const [boxSize, setBoxSize]           = useState<PickupBoxSizeCode>(PICKUP_DEFAULT_SIZE);
@@ -642,6 +644,8 @@ function PickupPageInner() {
           </div>
         )}
       </div>
+
+      <SendIntentBanner />
 
       {loading && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 px-6">
@@ -1188,7 +1192,7 @@ function PickupPageInner() {
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                   {inboundPurpose === "storage"
                     ? "센터에 도착하면 보관함에 들어갑니다. 입고 후 7일이 지나면 장기보관이 시작됩니다."
-                    : "센터에 도착하면 출고를 기다립니다. 입고 후 7일은 크기와 관계없이 무료입니다. 국내·해외는 출고할 때 고릅니다."}
+                    : "센터에 도착하면 출고를 기다립니다. 우체국 방문 픽업은 무료이고, 23:59까지 신청하면 다음 영업일입니다. 주말과 공휴일은 빠집니다. 부피 축소와 전체 테이핑은 운임에 포함됩니다."}
                 </p>
               </div>
             ) : (
@@ -1196,7 +1200,7 @@ function PickupPageInner() {
               <div className="rounded-xl border border-gray-100 bg-white px-4 py-3.5">
                 <p className="text-sm font-bold text-gray-900">배송으로 접수합니다</p>
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                  센터에 도착하면 출고를 기다립니다. 입고 후 7일은 크기와 관계없이 무료입니다. 국내·해외는 출고할 때 고릅니다.
+                  센터에 도착하면 출고를 기다립니다. 우체국 방문 픽업은 무료이고, 23:59까지 신청하면 다음 영업일입니다. 주말과 공휴일은 빠집니다.
                 </p>
               </div>
 

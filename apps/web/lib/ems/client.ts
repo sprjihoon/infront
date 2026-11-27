@@ -9,6 +9,7 @@
 import { seed128Encrypt, buildEpostParams } from '../epost/seed128';
 import { getEmsPremiumMaxWeightG } from './premium-config';
 import { validateShippingDimensions } from './dimension-limits';
+import { applyEmsListDiscount } from './discount';
 import {
   chargeableWeightG,
   formatRecipientTel,
@@ -226,7 +227,7 @@ export async function getShippingQuote(p: QuoteParams): Promise<QuoteResult> {
   const xml = await getQuery('api.EmsTotProcCmd.ems', params);
   const fee = parseXml(xml, 'emsTotProc');
   if (!fee) throw new EmsApiError('해당 국가 또는 서비스는 지원되지 않습니다.');
-  return { totalFee: parseInt(fee, 10) };
+  return { totalFee: applyEmsListDiscount(p.premiumcd, p.countrycd, parseInt(fee, 10)) };
 }
 
 // ─────────────────────────────────────────────────────────────

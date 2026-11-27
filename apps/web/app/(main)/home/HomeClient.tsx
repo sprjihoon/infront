@@ -73,24 +73,57 @@ export default function HomeClient() {
         </div>
       </div>
 
-      {isLoggedIn ? (
-        <ActionDashboard />
-      ) : (
-        <div className="grid grid-cols-2 gap-3">
-          <Link
-            href="/inbound"
-            className="flex items-center justify-center rounded-2xl bg-brand-600 py-4 text-sm font-bold text-white"
-          >
-            접수
-          </Link>
-          <Link
-            href="/shipping"
-            className="flex items-center justify-center rounded-2xl bg-white py-4 text-sm font-bold text-gray-900 shadow-sm"
-          >
-            출고
-          </Link>
+      <section className="rounded-2xl bg-amber-400 px-4 py-5 text-gray-900">
+        <p className="text-base font-bold leading-snug">오늘 저녁 11:59까지 신청하면 내일 무료 픽업</p>
+        <p className="text-xs mt-2 leading-relaxed">
+          우체국이 방문합니다. 주말과 공휴일은 픽업하지 않습니다.
+        </p>
+        <Link href="/send" className="mt-4 flex items-center justify-center rounded-full bg-gray-900 py-3 text-sm font-bold text-white">
+          신청서 작성하기
+        </Link>
+      </section>
+
+      {isLoggedIn && <ActionDashboard />}
+
+      <section className="space-y-2">
+        <p className="text-sm font-bold text-gray-900">모두 무료</p>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            ["전국 무료 픽업", "23:59까지 신청하면 다음 영업일 우체국 방문"],
+            ["부피 축소와 테이핑", "빈 공간을 줄이고 전체를 테이핑합니다"],
+            ["카드 수수료", "국내·해외 카드와 간편결제 수수료 없음"],
+            ["EMS 10%", "호주·뉴질랜드 포함. 그 외 아시아는 제외"],
+          ].map(([title, body]) => (
+            <div key={title} className="rounded-2xl bg-white px-3 py-3 shadow-sm">
+              <p className="text-sm font-bold text-gray-900">{title}</p>
+              <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">{body}</p>
+            </div>
+          ))}
         </div>
-      )}
+      </section>
+
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/send?mode=agency" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
+          <p className="text-sm font-bold text-gray-900">배송대행</p>
+          <p className="text-[11px] text-gray-500 mt-1">가진 박스를 무료 픽업</p>
+        </Link>
+        <Link href="/send?mode=bundle" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
+          <p className="text-sm font-bold text-gray-900">묶음배송</p>
+          <p className="text-[11px] text-gray-500 mt-1">쇼핑몰 주문을 센터로</p>
+        </Link>
+        <Link href="/shipping-calc" className="rounded-2xl bg-white px-3 py-3 text-sm font-bold text-gray-900 shadow-sm">
+          요금 계산
+        </Link>
+        <Link href="/track" className="rounded-2xl bg-white px-3 py-3 text-sm font-bold text-gray-900 shadow-sm">
+          운송장 조회
+        </Link>
+      </div>
+
+      <div className="flex justify-between text-xs font-semibold text-gray-500 px-1">
+        <Link href="/process">절차 · 금지 품목</Link>
+        <Link href="/support">상담</Link>
+        <Link href="/inbound">보관</Link>
+      </div>
     </div>
   );
 }

@@ -27,6 +27,7 @@ const SERVICES = [
     badgeBg: "bg-sky-50",
     badgeBorder: "border-sky-200",
     maxWeight: 2000,
+    days: "3–8일",
   },
   {
     id: "ems-parcel",
@@ -39,6 +40,7 @@ const SERVICES = [
     badgeBg: "bg-brand-50",
     badgeBorder: "border-brand-200",
     maxWeight: 30000,
+    days: "3–8일",
   },
   {
     id: "ems-premium",
@@ -51,6 +53,7 @@ const SERVICES = [
     badgeBg: "bg-violet-50",
     badgeBorder: "border-violet-200",
     maxWeight: 70000,
+    days: "2–4일",
   },
   {
     id: "k-packet",
@@ -63,6 +66,7 @@ const SERVICES = [
     badgeBg: "bg-emerald-50",
     badgeBorder: "border-emerald-200",
     maxWeight: 2000,
+    days: "7–15일",
   },
 ] as const;
 
@@ -347,8 +351,8 @@ export default function ShippingCalcPage() {
                 <span className="font-medium">{realWeight.toLocaleString()} g</span>
               </div>
               <div className="flex justify-between text-gray-600">
-                <span>부피중량 ({length}×{width}×{height}÷6)</span>
-                <span className="font-medium">{volWeight.toLocaleString()} g</span>
+                <span>부피중량 ({length}×{width}×{height} cm ÷ 6,000)</span>
+                <span className="font-medium">{(volWeight / 1000).toFixed(2)} kg</span>
               </div>
               <div className="flex justify-between border-t border-brand-100 pt-1 mt-1">
                 <span className="font-semibold text-brand-700">적용 중량</span>
@@ -361,7 +365,7 @@ export default function ShippingCalcPage() {
 
           <div className="mt-3 flex gap-1.5 text-[11px] text-gray-400">
             <Info size={12} className="shrink-0 mt-0.5" />
-            <span>부피중량 = 가로 × 세로 × 높이 ÷ 6. 실중량과 부피중량 중 큰 값이 적용됩니다.</span>
+            <span>부피중량(kg) = 가로 × 세로 × 높이(cm) ÷ 6,000. EMS, EMS 프리미엄, K-Packet이 이 기준입니다. 실중량과 부피중량 중 큰 값으로 계산합니다.</span>
           </div>
         </section>
 
@@ -437,6 +441,7 @@ export default function ShippingCalcPage() {
                           </span>
                         )}
                       </div>
+                      <p className="text-[10px] text-gray-400 mt-0.5 ml-3.5">{svc.days}</p>
                       {svc.em_ee === "ee" ? (
                         <>
                           <p className="text-[10px] text-gray-400 mt-0.5 ml-3.5">
@@ -498,6 +503,15 @@ export default function ShippingCalcPage() {
                           </span>
                         </div>
                       )}
+                      {r.status === "ok" && (
+                        <button
+                          type="button"
+                          onClick={() => router.push(`/send?service=${svc.id}&country=${results.countryCode}`)}
+                          className="mt-1 text-[11px] font-semibold text-brand-600"
+                        >
+                          이 서비스로 신청
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -509,7 +523,7 @@ export default function ShippingCalcPage() {
               <div className="flex gap-2 bg-yellow-50 rounded-xl p-3 text-[11px] text-yellow-800">
                 <Info size={13} className="shrink-0 mt-0.5" />
                 <span>
-                  VAT 포함 예상 금액입니다.
+                  VAT 포함 예상 금액입니다. 우체국 EMS는 호주·뉴질랜드를 포함하고 그 외 아시아는 뺀 10% 할인가입니다.
                   {insuranceEnabled ? " 배송료와 보험료를 별도 표시합니다." : ""}
                   {" "}실제 접수 시 창고 실측 무게·크기로 재계산될 수 있습니다.
                 </span>

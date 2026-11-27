@@ -8,6 +8,7 @@ import {
 } from "lucide-react";import ItemCategoryPicker from "@/components/ui/ItemCategoryPicker";
 import type { ItemCategory } from "@/lib/item-categories";
 import { useFlowMode } from "@/lib/flow-mode";
+import SendIntentBanner, { useSendIntentPrefill } from "@/components/send/SendIntentBanner";
 
 const STEP_LABELS = ["발송 정보", "물품 내역"] as const;
 
@@ -89,6 +90,7 @@ function RegisterParcelPageInner() {
   // Step 2: 물품 내역
   const [condition, setCondition] = useState<"NEW" | "USED">("NEW");
   const [items, setItems] = useState<InvoiceItem[]>([newItem()]);
+  useSendIntentPrefill(setNotes, setItems);
 
   const [specialsOpenKeys, setSpecialsOpenKeys] = useState<Set<string>>(new Set());
 
@@ -367,6 +369,8 @@ function RegisterParcelPageInner() {
           </div>
         )}
       </div>
+
+      <SendIntentBanner />
 
       <div className="px-4 py-5 pb-28 space-y-5 max-w-[600px] mx-auto">
 
