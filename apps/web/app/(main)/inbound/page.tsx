@@ -48,7 +48,7 @@ export default function InboundPage() {
         <button
           type="button"
           disabled={opening !== null}
-          onClick={() => router.push("/send?mode=agency")}
+          onClick={() => router.push("/inbound/method?purpose=shipping")}
           className="w-full bg-white rounded-2xl border border-gray-100 hover:border-gray-300 active:scale-[0.98] transition-all shadow-sm text-left"
         >
           <div className="flex items-center gap-4 px-5 py-5">
@@ -66,7 +66,7 @@ export default function InboundPage() {
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
-                포장한 박스를 우체국이 방문 픽업해 해외로 보냅니다.
+                받을 사람에게 보내는 물건입니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
               </p>
             </div>
           </div>
