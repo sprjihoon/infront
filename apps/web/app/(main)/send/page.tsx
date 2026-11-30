@@ -17,7 +17,10 @@ const TOP = ["US", "AU", "JP", "CA", "VN", "GB", "SG", "HK", "CN"];
 function SendForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(params.get("mode") ? 2 : 1);
+  const modeQuery = params.get("mode");
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(
+    modeQuery === "agency" || modeQuery === "bundle" ? 2 : 1,
+  );
   const [mode, setMode] = useState<"agency" | "bundle">(
     params.get("mode") === "bundle" ? "bundle" : "agency",
   );
@@ -68,7 +71,14 @@ function SendForm() {
         <div className="flex items-center gap-3 px-4 py-3">
           <button
             type="button"
-            onClick={() => (step === 1 ? router.back() : setStep((step - 1) as 1 | 2 | 3 | 4))}
+            onClick={() => {
+              if (step === 2 && (modeQuery === "agency" || modeQuery === "bundle")) {
+                router.push("/inbound");
+                return;
+              }
+              if (step === 1) router.back();
+              else setStep((step - 1) as 1 | 2 | 3 | 4);
+            }}
             className="p-1 -ml-1"
           >
             <ArrowLeft size={22} className="text-gray-700" />

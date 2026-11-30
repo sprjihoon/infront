@@ -39,7 +39,7 @@ export default function InboundPage() {
         </button>
         <div>
           <h1 className="text-base font-bold text-gray-900">접수</h1>
-          <p className="text-xs text-gray-400 mt-0.5">배송 신청인지, 보관 신청인지 고릅니다</p>
+          <p className="text-xs text-gray-400 mt-0.5">배송, 묶음배송, 장기보관 중 고릅니다</p>
         </div>
       </div>
 
@@ -48,7 +48,7 @@ export default function InboundPage() {
         <button
           type="button"
           disabled={opening !== null}
-          onClick={() => router.push("/inbound/method?purpose=shipping")}
+          onClick={() => router.push("/send?mode=agency")}
           className="w-full bg-white rounded-2xl border border-gray-100 hover:border-gray-300 active:scale-[0.98] transition-all shadow-sm text-left"
         >
           <div className="flex items-center gap-4 px-5 py-5">
@@ -66,7 +66,33 @@ export default function InboundPage() {
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
-                받을 사람에게 보내는 물건입니다. 국내·해외는 보낼 때 고릅니다.
+                포장한 박스를 우체국이 방문 픽업해 해외로 보냅니다.
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          disabled={opening !== null}
+          onClick={() => router.push("/send?mode=bundle")}
+          className="w-full bg-white rounded-2xl border border-gray-100 hover:border-gray-300 active:scale-[0.98] transition-all shadow-sm text-left"
+        >
+          <div className="flex items-center gap-4 px-5 py-5">
+            <Image
+              src="/icon-box.png"
+              alt="묶음배송"
+              width={88}
+              height={88}
+              className="object-contain shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between mb-1.5">
+                <p className="text-lg font-bold text-gray-900">묶음배송</p>
+                <ChevronRight size={18} className="text-gray-400 shrink-0" />
+              </div>
+              <p className="text-sm text-gray-500 leading-relaxed">
+                쇼핑몰 주문을 센터가 받아 잠깐 보관하고, 합포장해 해외로 보냅니다.
               </p>
             </div>
           </div>
@@ -89,7 +115,7 @@ export default function InboundPage() {
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1.5">
-                <p className="text-lg font-bold text-gray-900">보관</p>
+                <p className="text-lg font-bold text-gray-900">장기보관</p>
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">

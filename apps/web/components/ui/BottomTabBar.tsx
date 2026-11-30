@@ -24,7 +24,7 @@ export default function BottomTabBar() {
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href)
             || (href === "/shipping" && (pathname.startsWith("/shipping-request") || pathname.startsWith("/domestic-shipping")))
-            || (href === "/inbound" && (pathname.startsWith("/pickup") || pathname.startsWith("/register-parcel")));
+            || (href === "/inbound" && (pathname.startsWith("/send") || pathname.startsWith("/bundle") || pathname.startsWith("/pickup") || pathname.startsWith("/register-parcel")));
           return (
             <Link
               key={href}

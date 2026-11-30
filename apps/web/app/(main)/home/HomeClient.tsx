@@ -115,7 +115,7 @@ export default function HomeClient() {
       <div className="flex justify-between text-xs font-semibold text-gray-500 px-1">
         <Link href="/process">절차 · 금지 품목</Link>
         <Link href="/support">상담</Link>
-        <Link href="/inbound">보관</Link>
+        <Link href="/storage">보관</Link>
       </div>
     </div>
   );

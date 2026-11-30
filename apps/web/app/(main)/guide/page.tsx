@@ -507,7 +507,7 @@ export default function GuidePage() {
               {/* 바로가기 */}
               <div className="grid grid-cols-2 gap-3">
                 <Link
-                  href="/pickup"
+                  href="/inbound"
                   className="bg-brand-600 rounded-2xl p-4 flex flex-col gap-2 active:scale-[0.97] transition-transform"
                 >
                   <Truck size={22} className="text-white" />
