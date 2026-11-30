@@ -96,11 +96,11 @@ export default function HomeClient() {
       </section>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link href="/send?mode=agency" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
+        <Link href="/inbound/method?purpose=shipping" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
           <p className="text-sm font-bold text-gray-900">배송대행</p>
           <p className="text-[11px] text-gray-500 mt-1">가진 박스를 무료 픽업</p>
         </Link>
-        <Link href="/send?mode=bundle" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
+        <Link href="/inbound/method?purpose=shipping" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
           <p className="text-sm font-bold text-gray-900">묶음배송</p>
           <p className="text-[11px] text-gray-500 mt-1">쇼핑몰 주문을 센터로</p>
         </Link>

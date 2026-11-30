@@ -75,7 +75,7 @@ export default function InboundPage() {
         <button
           type="button"
           disabled={opening !== null}
-          onClick={() => router.push("/send?mode=bundle")}
+          onClick={() => router.push("/inbound/method?purpose=shipping")}
           className="w-full bg-white rounded-2xl border border-gray-100 hover:border-gray-300 active:scale-[0.98] transition-all shadow-sm text-left"
         >
           <div className="flex items-center gap-4 px-5 py-5">
@@ -92,7 +92,7 @@ export default function InboundPage() {
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
-                쇼핑몰 주문을 센터가 받아 잠깐 보관하고, 합포장해 해외로 보냅니다.
+                쇼핑몰 주문을 센터로 보냅니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
               </p>
             </div>
           </div>
