@@ -27,6 +27,7 @@ import {
   Wrench,
   Barcode,
   CreditCard,
+  Images,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -90,6 +91,7 @@ const NAV_GROUPS: NavGroup[] = [
     icon: SlidersHorizontal,
     items: [
       { title: "서비스 설정", href: "/settings", icon: SlidersHorizontal },
+      { title: "메인 배너", href: "/settings/hero", icon: Images },
       { title: "수거 요금 설정", href: "/settings/pickup-fees", icon: Truck },
       { title: "송장 레이아웃 에디터", href: "/label-editor", icon: Printer },
       { title: "바코드 라벨 에디터", href: "/label-editor/barcode", icon: Barcode },
@@ -141,6 +143,9 @@ export default function DashboardNav() {
       // /label-editor 는 /label-editor/barcode 와 구분
       if (href === "/label-editor") {
         return pathname === "/label-editor";
+      }
+      if (href === "/settings") {
+        return pathname === "/settings";
       }
       return pathname === href || pathname.startsWith(`${href}/`);
     },

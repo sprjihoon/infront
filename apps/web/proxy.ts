@@ -28,6 +28,7 @@ const PUBLIC_PATHS = [
 
 /** 계산기 등 비로그인 기능에서 호출하는 API */
 const PUBLIC_API_PREFIXES = [
+  "/api/home/hero",
   "/api/track",
   "/api/ems/quote",
   "/api/ems/exchange-rate",

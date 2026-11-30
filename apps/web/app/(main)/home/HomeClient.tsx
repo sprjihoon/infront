@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import ActionDashboard from "@/components/ActionDashboard";
+import HeroBanner from "@/components/home/HeroBanner";
 
 interface UserInfo {
   name: string;
@@ -73,15 +74,7 @@ export default function HomeClient() {
         </div>
       </div>
 
-      <section className="rounded-2xl bg-amber-400 px-4 py-5 text-gray-900">
-        <p className="text-base font-bold leading-snug">오늘 저녁 11:59까지 신청하면 내일 무료 픽업</p>
-        <p className="text-xs mt-2 leading-relaxed">
-          우체국이 방문합니다. 주말과 공휴일은 픽업하지 않습니다.
-        </p>
-        <Link href="/send" className="mt-4 flex items-center justify-center rounded-full bg-gray-900 py-3 text-sm font-bold text-white">
-          신청서 작성하기
-        </Link>
-      </section>
+      <HeroBanner />
 
       {isLoggedIn && <ActionDashboard />}
 
