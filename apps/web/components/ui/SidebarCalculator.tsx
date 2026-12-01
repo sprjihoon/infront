@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Calculator, Loader2, RotateCcw, ChevronDown, ChevronUp, Package, FileText, ShieldAlert, Zap, Search } from "lucide-react";
 import { getCustomsInfo } from "@/lib/customs-data";
 import { snapDocWeightG } from "@/lib/ems/client";
+import { formatWeightForUnit, weightToGrams, type WeightUnit } from "@/lib/ems/weight-unit";
+import WeightUnitToggle from "@/components/ui/WeightUnitToggle";
 import { validateShippingDimensions } from "@/lib/ems/dimension-limits";
 import { appendInsuranceQuoteParams } from "@/lib/ems/insurance";
 import InsuranceQuoteFields from "@/components/ui/InsuranceQuoteFields";
@@ -39,6 +41,7 @@ export default function SidebarCalculator() {
   const [docType, setDocType] = useState<"parcel" | "doc">("parcel");
   const [country, setCountry] = useState("JP");
   const [weight,  setWeight]  = useState("1000");
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>("g");
   const [length,  setLength]  = useState("");
   const [width,   setWidth]   = useState("");
   const [height,  setHeight]  = useState("");
@@ -56,7 +59,7 @@ export default function SidebarCalculator() {
   const volWeight = length && width && height
     ? Math.round(parseFloat(length) * parseFloat(width) * parseFloat(height) / 6)
     : 0;
-  const realWeight = parseFloat(weight) || 0;
+  const realWeight = weightToGrams(weight, weightUnit);
   const applied = docType === "doc"
     ? snapDocWeightG(realWeight)
     : Math.max(realWeight, volWeight);
@@ -71,7 +74,7 @@ export default function SidebarCalculator() {
   async function calc() {
     setError(null);
     setResults(null);
-    if (!weight || parseFloat(weight) <= 0) { setError("무게를 입력해주세요."); return; }
+    if (realWeight <= 0) { setError("무게를 입력해주세요."); return; }
     if (insuranceEnabled && !(parseFloat(insuranceUsd) > 0)) {
       setError("보험 신고가액(USD)을 입력해주세요.");
       return;
@@ -290,16 +293,29 @@ export default function SidebarCalculator() {
 
         {/* 실중량 */}
         <div>
-          <p className="text-[10px] font-semibold text-gray-400 mb-1.5 uppercase tracking-wide">실중량</p>
+          <div className="mb-1.5 flex items-center justify-between">
+            <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">실중량</p>
+            <WeightUnitToggle
+              unit={weightUnit}
+              onChange={(next) => {
+                const grams = weightToGrams(weight, weightUnit);
+                setWeightUnit(next);
+                setWeight(grams ? formatWeightForUnit(grams, next) : "");
+                reset();
+              }}
+            />
+          </div>
           <div className="flex items-center gap-1.5 bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">
             <input
-              type="number" min="1"
+              type="number"
+              min={weightUnit === "kg" ? "0.001" : "1"}
+              step={weightUnit === "kg" ? "0.001" : "1"}
               value={weight}
               onChange={e => { setWeight(e.target.value); reset(); }}
               className="flex-1 bg-transparent text-sm font-medium text-gray-900 outline-none w-0"
-              placeholder="1000"
+              placeholder={weightUnit === "kg" ? "1" : "1000"}
             />
-            <span className="text-xs text-gray-400 shrink-0">g</span>
+            <span className="text-xs text-gray-400 shrink-0">{weightUnit}</span>
           </div>
         </div>
 
