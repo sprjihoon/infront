@@ -3,7 +3,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Search } from "lucide-react";
-import { DEFAULT_TRACK_GUIDE, guidePieces, type GuideBlock } from "@/lib/track-guide";
+import TrackGuideView from "@/components/track/TrackGuideView";
+import { DEFAULT_TRACK_GUIDE, type GuideSection } from "@/lib/track-guide";
 
 type TrackEvent = {
   time: string;
@@ -46,13 +47,13 @@ export default function TrackPage() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<TrackResponse | null>(null);
   const [lookedUp, setLookedUp] = useState("");
-  const [guide, setGuide] = useState<GuideBlock[]>(DEFAULT_TRACK_GUIDE.blocks);
+  const [guide, setGuide] = useState<GuideSection[]>(DEFAULT_TRACK_GUIDE.sections);
 
   useEffect(() => {
     fetch("/api/track/guide")
       .then((res) => res.json())
-      .then((data: { blocks?: GuideBlock[] }) => {
-        if (data.blocks?.length) setGuide(data.blocks);
+      .then((data: { sections?: GuideSection[] }) => {
+        if (data.sections?.length) setGuide(data.sections);
       })
       .catch(() => {});
   }, []);
@@ -212,37 +213,7 @@ export default function TrackPage() {
           </section>
         )}
 
-        {guide.map((block, blockIndex) => (
-          <section key={`${block.title}-${blockIndex}`} className="rounded-2xl bg-white p-4 shadow-sm space-y-3">
-            <h2 className="text-sm font-bold text-gray-900">{block.title}</h2>
-            {guidePieces(block.body).map((piece, index) => (
-              piece.type === "text" ? (
-                <p key={index} className="text-xs text-gray-500 leading-relaxed whitespace-pre-line">{piece.text}</p>
-              ) : (
-                <div key={index} className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead>
-                      <tr className="border-b border-gray-100 text-gray-400">
-                        {piece.rows[0].map((cell, cellIndex) => (
-                          <th key={cellIndex} className="py-1.5 pr-3 font-semibold">{cell}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {piece.rows.slice(1).map((row, rowIndex) => (
-                        <tr key={rowIndex} className="border-b border-gray-50 text-gray-700">
-                          {row.map((cell, cellIndex) => (
-                            <td key={cellIndex} className="py-1.5 pr-3 align-top">{cell}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )
-            ))}
-          </section>
-        ))}
+        <TrackGuideView sections={guide} />
       </form>
     </div>
   );
