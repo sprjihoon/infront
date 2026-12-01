@@ -108,7 +108,7 @@ export default function HomeClient() {
           요금 계산
         </Link>
         <Link href="/track" className="rounded-2xl bg-white px-3 py-3 text-sm font-bold text-gray-900 shadow-sm">
-          운송장 조회
+          배송조회
         </Link>
       </div>
 

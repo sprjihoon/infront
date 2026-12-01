@@ -28,6 +28,7 @@ import {
   Barcode,
   CreditCard,
   Images,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +93,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { title: "서비스 설정", href: "/settings", icon: SlidersHorizontal },
       { title: "메인 배너", href: "/settings/hero", icon: Images },
+      { title: "배송조회 안내", href: "/settings/track-guide", icon: BookOpen },
       { title: "수거 요금 설정", href: "/settings/pickup-fees", icon: Truck },
       { title: "송장 레이아웃 에디터", href: "/label-editor", icon: Printer },
       { title: "바코드 라벨 에디터", href: "/label-editor/barcode", icon: Barcode },
