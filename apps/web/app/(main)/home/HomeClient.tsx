@@ -112,10 +112,17 @@ export default function HomeClient() {
         </Link>
       </div>
 
-      <div className="flex justify-between text-xs font-semibold text-gray-500 px-1">
-        <Link href="/process">절차 · 금지 품목</Link>
-        <Link href="/support">상담</Link>
-        <Link href="/storage">보관</Link>
+      <div className="space-y-3 px-1">
+        <div className="flex justify-between text-xs font-semibold text-gray-500">
+          <Link href="/process">절차 · 금지 품목</Link>
+          <Link href="/storage">보관</Link>
+        </div>
+        <div className="flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs font-semibold text-gray-500">
+          <Link href="/notices">공지사항</Link>
+          <Link href="/terms">이용약관</Link>
+          <Link href="/privacy">개인정보처리방침</Link>
+          <Link href="/support">고객센터</Link>
+        </div>
       </div>
     </div>
   );
