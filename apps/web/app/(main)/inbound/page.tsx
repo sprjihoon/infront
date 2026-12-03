@@ -39,7 +39,7 @@ export default function InboundPage() {
         </button>
         <div>
           <h1 className="text-base font-bold text-gray-900">접수</h1>
-          <p className="text-xs text-gray-400 mt-0.5">배송, 묶음배송, 장기보관 중 고릅니다</p>
+          <p className="text-xs text-gray-400 mt-0.5">배송대행, 묶음배송, 장기보관 중 고릅니다</p>
         </div>
       </div>
 
@@ -54,7 +54,7 @@ export default function InboundPage() {
           <div className="flex items-center gap-4 px-5 py-5">
             <Image
               src="/icons/shipping-overseas.png"
-              alt="배송"
+              alt="배송대행"
               width={88}
               height={88}
               priority
@@ -62,7 +62,7 @@ export default function InboundPage() {
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1.5">
-                <p className="text-lg font-bold text-gray-900">배송</p>
+                <p className="text-lg font-bold text-gray-900">배송대행</p>
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
