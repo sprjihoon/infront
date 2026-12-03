@@ -17,7 +17,7 @@ function placeCell(value: string) {
   );
 }
 
-function TabBody({ tab }: { tab: GuideTab }) {
+function TabBody({ tab, foldCards = false }: { tab: GuideTab; foldCards?: boolean }) {
   let number = 0;
   return (
     <div className="space-y-4">
@@ -38,17 +38,34 @@ function TabBody({ tab }: { tab: GuideTab }) {
               </div>
             )}
             {item.cards.map((entry, cardIndex) => (
-              <div key={`${entry.title}-${cardIndex}`} className="rounded-xl border border-gray-100 px-3 py-3">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-semibold text-gray-900">{entry.title}</p>
-                  {entry.badge && (
-                    <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500">
-                      {entry.badge}
+              foldCards ? (
+                <details key={`${entry.title}-${cardIndex}`} className="group/card rounded-xl border border-gray-100 px-3 py-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+                    <span className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-gray-900">{entry.title}</span>
+                      {entry.badge && (
+                        <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500">
+                          {entry.badge}
+                        </span>
+                      )}
                     </span>
-                  )}
+                    <ChevronDown size={14} className="shrink-0 text-gray-400 transition-transform group-open/card:rotate-180" />
+                  </summary>
+                  {entry.body && <p className="mt-2 text-xs leading-relaxed text-gray-500">{entry.body}</p>}
+                </details>
+              ) : (
+                <div key={`${entry.title}-${cardIndex}`} className="rounded-xl border border-gray-100 px-3 py-3">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-gray-900">{entry.title}</p>
+                    {entry.badge && (
+                      <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500">
+                        {entry.badge}
+                      </span>
+                    )}
+                  </div>
+                  {entry.body && <p className="mt-1 text-xs leading-relaxed text-gray-500">{entry.body}</p>}
                 </div>
-                {entry.body && <p className="mt-1 text-xs leading-relaxed text-gray-500">{entry.body}</p>}
-              </div>
+              )
             ))}
           </div>
         );
@@ -105,15 +122,15 @@ function Section({ section }: { section: GuideSection }) {
   if (FOLDED_SECTIONS.has(section.title)) {
     return (
       <section className="rounded-2xl bg-white shadow-sm">
-        <details className="group">
+        <details className="group/section">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
             <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
-            <ChevronDown size={16} className="shrink-0 text-gray-400 transition-transform group-open:rotate-180" />
+            <ChevronDown size={16} className="shrink-0 text-gray-400 transition-transform group-open/section:rotate-180" />
           </summary>
           <div className="space-y-3 px-4 pb-4">
             {intro}
             {tabs}
-            <TabBody tab={current} />
+            <TabBody tab={current} foldCards />
           </div>
         </details>
       </section>
