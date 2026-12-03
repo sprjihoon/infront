@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { GuideSection, GuideTab } from "@/lib/track-guide";
+
+const FOLDED_SECTIONS = new Set(["조회가 안 될 때", "자주 묻는 질문"]);
 
 function placeCell(value: string) {
   const match = value.match(/^([A-Z]{2})\s+(.+)$/);
@@ -82,28 +85,45 @@ function Section({ section }: { section: GuideSection }) {
   const [index, setIndex] = useState(0);
   const current = section.tabs[index] ?? section.tabs[0];
   if (!current) return null;
+  const tabs = visibleTabs.length > 1 && (
+    <div className="flex gap-1 overflow-x-auto rounded-full bg-gray-100 p-1">
+      {section.tabs.map((item, tabIndex) => (
+        <button
+          key={`${item.label}-${tabIndex}`}
+          type="button"
+          onClick={() => setIndex(tabIndex)}
+          className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
+            tabIndex === index ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
+          }`}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+  const intro = section.intro && <p className="text-xs leading-relaxed text-gray-500">{section.intro}</p>;
+  if (FOLDED_SECTIONS.has(section.title)) {
+    return (
+      <section className="rounded-2xl bg-white shadow-sm">
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+            <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
+            <ChevronDown size={16} className="shrink-0 text-gray-400 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="space-y-3 px-4 pb-4">
+            {intro}
+            {tabs}
+            <TabBody tab={current} />
+          </div>
+        </details>
+      </section>
+    );
+  }
   return (
     <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
-      <div>
-        <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
-        {section.intro && <p className="mt-1 text-xs leading-relaxed text-gray-500">{section.intro}</p>}
-      </div>
-      {visibleTabs.length > 1 && (
-        <div className="flex gap-1 overflow-x-auto rounded-full bg-gray-100 p-1">
-          {section.tabs.map((item, tabIndex) => (
-            <button
-              key={`${item.label}-${tabIndex}`}
-              type="button"
-              onClick={() => setIndex(tabIndex)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                tabIndex === index ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <h2 className="text-base font-bold text-gray-900">{section.title}</h2>
+      {intro}
+      {tabs}
       <TabBody tab={current} />
     </section>
   );
