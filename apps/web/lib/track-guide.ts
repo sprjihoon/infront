@@ -158,6 +158,41 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
       ],
     },
     {
+      title: "나라별 최대 규격",
+      intro: "세 조건을 모두 넘지 않아야 접수됩니다. 중량은 실중량과 부피중량 중 큰 값입니다.",
+      tabs: [
+        tab("", [], "표에 없는 나라는 우체국 EMS 사이트에서 다시 확인합니다. 수치는 우체국 공개 안내를 옮긴 것이며, 바뀌면 이 화면에서 고칩니다.", {
+          headers: ["국가", "최대 중량", "가장 긴 변", "길이+둘레"],
+          rows: [
+            ["미국 (US)", "30kg", "150cm", "275cm"],
+            ["캐나다 (CA)", "30kg", "150cm", "300cm"],
+            ["호주 (AU)", "20kg", "105cm", "245cm"],
+            ["뉴질랜드 (NZ)", "30kg", "105cm", "200cm"],
+            ["영국 (GB)", "30kg", "150cm", "300cm"],
+            ["일본 (JP)", "30kg", "150cm", "300cm"],
+            ["싱가포르 (SG)", "30kg", "150cm", "300cm"],
+            ["홍콩 (HK)", "30kg", "150cm", "300cm"],
+            ["독일 (DE)", "30kg", "150cm", "300cm"],
+            ["프랑스 (FR)", "30kg", "150cm", "300cm"],
+          ],
+        }),
+      ],
+    },
+    {
+      title: "길이·부피 계산",
+      intro: "위 상한과 대조할 때 쓰는 식입니다. 단위는 cm, kg입니다.",
+      tabs: [
+        tab("", [], "6,000은 우체국 EMS 기준입니다.", {
+          headers: ["항목", "계산식", "예"],
+          rows: [
+            ["길이+둘레", "가장 긴 변 + (나머지 두 변의 합 x 2)", "60 x 50 x 50 = 260cm"],
+            ["부피중량", "가로 x 세로 x 높이(cm) / 6,000", "40 x 30 x 20 = 4kg"],
+            ["청구중량", "실중량과 부피중량 중 큰 값", "실중량 2kg, 부피 4kg이면 4kg"],
+          ],
+        }),
+      ],
+    },
+    {
       title: "조회가 안 될 때",
       intro: "결과가 나오지 않거나 며칠째 그대로라면 아래 순서로 원인을 좁혀 보세요.",
       tabs: [
@@ -205,41 +240,6 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
             card("인프론트 고객센터", "인프론트로 신청한 물품은 고객센터로 문의합니다. 신청 내역의 운송장 번호를 함께 알려 주시면 됩니다."),
           ]),
         ]),
-      ],
-    },
-    {
-      title: "나라별 최대 규격",
-      intro: "세 조건을 모두 넘지 않아야 접수됩니다. 중량은 실중량과 부피중량 중 큰 값입니다.",
-      tabs: [
-        tab("", [], "표에 없는 나라는 우체국 EMS 사이트에서 다시 확인합니다. 수치는 우체국 공개 안내를 옮긴 것이며, 바뀌면 이 화면에서 고칩니다.", {
-          headers: ["국가", "최대 중량", "가장 긴 변", "길이+둘레"],
-          rows: [
-            ["미국 (US)", "30kg", "150cm", "275cm"],
-            ["캐나다 (CA)", "30kg", "150cm", "300cm"],
-            ["호주 (AU)", "20kg", "105cm", "245cm"],
-            ["뉴질랜드 (NZ)", "30kg", "105cm", "200cm"],
-            ["영국 (GB)", "30kg", "150cm", "300cm"],
-            ["일본 (JP)", "30kg", "150cm", "300cm"],
-            ["싱가포르 (SG)", "30kg", "150cm", "300cm"],
-            ["홍콩 (HK)", "30kg", "150cm", "300cm"],
-            ["독일 (DE)", "30kg", "150cm", "300cm"],
-            ["프랑스 (FR)", "30kg", "150cm", "300cm"],
-          ],
-        }),
-      ],
-    },
-    {
-      title: "길이·부피 계산",
-      intro: "위 상한과 대조할 때 쓰는 식입니다. 단위는 cm, kg입니다.",
-      tabs: [
-        tab("", [], "6,000은 우체국 EMS 기준입니다.", {
-          headers: ["항목", "계산식", "예"],
-          rows: [
-            ["길이+둘레", "가장 긴 변 + (나머지 두 변의 합 x 2)", "60 x 50 x 50 = 260cm"],
-            ["부피중량", "가로 x 세로 x 높이(cm) / 6,000", "40 x 30 x 20 = 4kg"],
-            ["청구중량", "실중량과 부피중량 중 큰 값", "실중량 2kg, 부피 4kg이면 4kg"],
-          ],
-        }),
       ],
     },
   ],
@@ -343,10 +343,20 @@ export function normalizeTrackGuide(raw: unknown): TrackGuide {
     .filter((section) => !removed.has(section.title));
   if (sections.length === 0) return DEFAULT_TRACK_GUIDE;
   const delivery = DEFAULT_TRACK_GUIDE.sections.find((section) => section.title === "우체국 EMS 배송기간");
-  return {
-    sections: sections.map((section) => {
-      const oldTabs = section.tabs.some((item) => item.label === "나라별" || item.label === "서비스별");
-      return section.title === "우체국 EMS 배송기간" && oldTabs && delivery ? delivery : section;
-    }),
-  };
+  const updated = sections.map((section) => {
+    const oldTabs = section.tabs.some((item) => item.label === "나라별" || item.label === "서비스별");
+    return section.title === "우체국 EMS 배송기간" && oldTabs && delivery ? delivery : section;
+  });
+  const bottomTitles = ["조회가 안 될 때", "자주 묻는 질문", "문의처"];
+  const bottom = bottomTitles
+    .map((title) => updated.find((section) => section.title === title))
+    .filter((section): section is GuideSection => section !== undefined);
+  const rest = updated.filter((section) => !bottomTitles.includes(section.title));
+  const sizeAt = rest.findIndex((section) => section.title === "나라별 최대 규격");
+  const deliveryAt = rest.findIndex((section) => section.title === "우체국 EMS 배송기간");
+  if (sizeAt >= 0 && deliveryAt >= 0 && deliveryAt !== sizeAt - 1) {
+    const [period] = rest.splice(deliveryAt, 1);
+    rest.splice(rest.findIndex((section) => section.title === "나라별 최대 규격"), 0, period);
+  }
+  return { sections: [...rest, ...bottom] };
 }

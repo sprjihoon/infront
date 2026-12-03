@@ -68,6 +68,25 @@ describe("normalizeTrackGuide", () => {
     expect(section?.tabs[0].table?.rows[0]).toEqual(["US 미국", "3~4일", "3~4일"]);
   });
 
+  it("puts the delivery table directly above size limits and the help sections last", () => {
+    const guide = normalizeTrackGuide({
+      sections: [
+        { title: "나라별 최대 규격", tabs: [{ label: "", table: { headers: ["국가", "중량"], rows: [["미국", "30kg"]] } }] },
+        { title: "조회가 안 될 때", tabs: [{ label: "", groups: [{ title: "", subtitle: "", cards: [{ title: "접수 직후", badge: "", body: "다시 조회" }] }] }] },
+        { title: "우체국 EMS 배송기간", tabs: [{ label: "", table: { headers: ["목적지", "우체국 EMS", "EMS 프리미엄"], rows: [["US 미국", "3~4일", "3~4일"]] } }] },
+        { title: "문의처", tabs: [{ label: "", groups: [{ title: "", subtitle: "", cards: [{ title: "고객센터", badge: "", body: "문의" }] }] }] },
+        { title: "자주 묻는 질문", tabs: [{ label: "", groups: [{ title: "", subtitle: "", cards: [{ title: "시간", badge: "", body: "현지" }] }] }] },
+      ],
+    });
+    expect(guide.sections.map((section) => section.title)).toEqual([
+      "우체국 EMS 배송기간",
+      "나라별 최대 규격",
+      "조회가 안 될 때",
+      "자주 묻는 질문",
+      "문의처",
+    ]);
+  });
+
   it("falls back when nothing was saved", () => {
     expect(normalizeTrackGuide({ sections: [] }).sections.length).toBe(DEFAULT_TRACK_GUIDE.sections.length);
     expect(DEFAULT_TRACK_GUIDE.sections[0].tabs.map((item) => item.label)).toEqual([
