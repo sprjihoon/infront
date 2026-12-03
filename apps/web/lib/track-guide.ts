@@ -140,47 +140,21 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
     },
     {
       title: "우체국 EMS 배송기간",
-      intro: "나라별은 우체국이 안내하는 예상 소요일입니다. 도착 나라와 현지 통관에 따라 달라집니다.",
+      intro: "우체국 EMS와 EMS 프리미엄의 예상 소요일은 같습니다. 도착 나라와 현지 통관에 따라 달라집니다.",
       tabs: [
-        tab("나라별", [], "나라별 일수에는 접수일, 주말, 공휴일, 통관 기간이 들어가지 않습니다. 다른 나라는 우체국 국제우편 사이트의 배달소요일 조회에서 확인합니다.", {
-          headers: ["목적지", "우체국 EMS"],
+        tab("", [], "일수에는 접수일, 주말, 공휴일, 통관 기간이 들어가지 않습니다. 인프론트 출고 기준입니다.", {
+          headers: ["목적지", "우체국 EMS", "EMS 프리미엄"],
           rows: [
-            ["US 미국", "3~4일"],
-            ["JP 일본", "2~3일"],
-            ["CN 중국", "3~4일"],
-            ["GB 영국", "4~6일"],
-            ["AU 호주", "3~4일"],
-            ["CA 캐나다", "4~6일"],
-            ["HK 홍콩", "2~3일"],
-            ["SG 싱가포르", "3~5일"],
+            ["US 미국", "3~4일", "3~4일"],
+            ["JP 일본", "2~3일", "2~3일"],
+            ["CN 중국", "3~4일", "3~4일"],
+            ["GB 영국", "4~6일", "4~6일"],
+            ["AU 호주", "3~4일", "3~4일"],
+            ["CA 캐나다", "4~6일", "4~6일"],
+            ["HK 홍콩", "2~3일", "2~3일"],
+            ["SG 싱가포르", "3~5일", "3~5일"],
           ],
         }),
-        tab("서비스별", [
-          group("", "", [
-            card("우체국 EMS", "우체국 국제특급우편입니다. 도착한 나라 우체국이 배달합니다.", "4~7일"),
-            card("우체국 EMS 프리미엄", "우체국이 접수한 뒤 해외 구간은 FedEx가 운송할 수 있습니다. 배터리 포함 물품도 가능한 경우가 있습니다.", "4~7일"),
-          ]),
-        ], "인프론트 출고 기준이며, 나라와 현지 통관에 따라 달라집니다."),
-      ],
-    },
-    {
-      title: "EMS 운송장 번호 형식",
-      intro: "EMS 번호는 만국우편연합 S10 표준의 13자리입니다. 영문 2자리, 숫자 9자리, 영문 2자리로 끊어 읽으면 조회 전에 번호가 맞는지 확인할 수 있습니다.",
-      tabs: [
-        tab("", [
-          group("EE123456785KR", "자리와 뜻", [
-            card("EE", "1~2번째 영문입니다. 첫 글자 E는 EMS이고, 두 번째 글자는 보내는 나라 우체국이 정합니다."),
-            card("12345678", "3~10번째 숫자입니다. 물품마다 붙는 일련번호 8자리입니다."),
-            card("5", "11번째 숫자입니다. 앞 8자리로 계산해 붙이므로 한 자리만 잘못 적어도 대부분 맞지 않는 번호가 됩니다."),
-            card("KR", "12~13번째 영문입니다. 보낸 나라 코드입니다. 한국에서 부친 물품은 KR로 끝납니다."),
-          ]),
-          group("앞글자로 구분", "", [
-            card("E로 시작", "EMS(국제특급우편)입니다. EE, EM처럼 시작합니다."),
-            card("UP로 시작", "우체국 EMS 프리미엄입니다. 해외 구간은 FedEx 번호가 따로 나올 수 있습니다."),
-            card("C, R, L로 시작", "C는 국제소포, R은 국제등기, L은 추적되는 통상우편에 쓰는 범위입니다."),
-            card("13자리가 아니면", "숫자만 13자리는 국내 등기, 숫자 12자리는 FedEx, 1Z로 시작하면 UPS 번호입니다."),
-          ]),
-        ]),
       ],
     },
     {
@@ -227,7 +201,7 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
         tab("", [
           group("", "", [
             card("우체국 우편고객센터 1588-1300", "평일 09:00~18:00, 토요일·공휴일 휴무. 우체국 창구에서 직접 부친 EMS와 행방조사 청구를 문의합니다."),
-            card("도착국 우체국", "현지 도착 뒤 배달과 보관을 문의합니다. 아래 도착국 우체국 표의 조회 사이트를 먼저 봅니다."),
+            card("도착국 우체국", "현지 도착 뒤 배달과 보관은 그 나라 우체국에 문의합니다."),
             card("인프론트 고객센터", "인프론트로 신청한 물품은 고객센터로 문의합니다. 신청 내역의 운송장 번호를 함께 알려 주시면 됩니다."),
           ]),
         ]),
@@ -264,38 +238,6 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
             ["길이+둘레", "가장 긴 변 + (나머지 두 변의 합 x 2)", "60 x 50 x 50 = 260cm"],
             ["부피중량", "가로 x 세로 x 높이(cm) / 6,000", "40 x 30 x 20 = 4kg"],
             ["청구중량", "실중량과 부피중량 중 큰 값", "실중량 2kg, 부피 4kg이면 4kg"],
-          ],
-        }),
-      ],
-    },
-    {
-      title: "도착국 우체국 조회",
-      intro: "배달완료 전이면 결과에 이 나라 우체국으로 가는 버튼이 뜹니다. 번호 전달이 안 되는 나라는 열린 화면에 번호를 직접 넣습니다.",
-      tabs: [
-        tab("", [], "", {
-          headers: ["국가", "조회 사이트", "번호 전달"],
-          rows: [
-            ["호주 (AU)", "auspost.com.au", "자동"],
-            ["캐나다 (CA)", "canadapost-postescanada.ca", "자동"],
-            ["영국 (GB)", "royalmail.com", "자동"],
-            ["일본 (JP)", "trackings.post.japanpost.jp", "자동"],
-            ["뉴질랜드 (NZ)", "nzpost.co.nz", "자동"],
-            ["미국 (US)", "tools.usps.com", "자동"],
-            ["독일 (DE)", "deutschepost.de", "직접 입력"],
-            ["싱가포르 (SG)", "singpost.com", "직접 입력"],
-          ],
-        }),
-      ],
-    },
-    {
-      title: "주요국 면세 한도",
-      intro: "받는 나라가 세금 없이 들여보내는 물품 가액입니다. 세금 확정이 아닙니다.",
-      tabs: [
-        tab("", [], "미국은 800달러 이하 면세가 폐지되었습니다. 다른 나라와 최신 한도는 도착국 세관 안내를 확인합니다.", {
-          headers: ["국가", "면세 한도", "비고"],
-          rows: [
-            ["캐나다", "60 CAD", "친구·친척이 보내는 선물 기준"],
-            ["호주", "1,000 AUD", "물품 가격 기준"],
           ],
         }),
       ],
@@ -393,10 +335,18 @@ function sectionsOf(raw: unknown): unknown[] {
 }
 
 export function normalizeTrackGuide(raw: unknown): TrackGuide {
+  const removed = new Set(["EMS 운송장 번호 형식", "도착국 우체국 조회", "주요국 면세 한도"]);
   const sections = sectionsOf(raw)
     .slice(0, MAX_SECTIONS)
     .map(normalizeSection)
-    .filter((section): section is GuideSection => section !== null);
+    .filter((section): section is GuideSection => section !== null)
+    .filter((section) => !removed.has(section.title));
   if (sections.length === 0) return DEFAULT_TRACK_GUIDE;
-  return { sections };
+  const delivery = DEFAULT_TRACK_GUIDE.sections.find((section) => section.title === "우체국 EMS 배송기간");
+  return {
+    sections: sections.map((section) => {
+      const oldTabs = section.tabs.some((item) => item.label === "나라별" || item.label === "서비스별");
+      return section.title === "우체국 EMS 배송기간" && oldTabs && delivery ? delivery : section;
+    }),
+  };
 }

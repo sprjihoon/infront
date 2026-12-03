@@ -51,6 +51,23 @@ describe("normalizeTrackGuide", () => {
     expect(guide.sections[0].tabs[0].note).toBe("통관 제외");
   });
 
+  it("shows EMS and EMS premium together without service tabs", () => {
+    const guide = normalizeTrackGuide({
+      sections: [{
+        title: "우체국 EMS 배송기간",
+        intro: "옛 안내",
+        tabs: [
+          { label: "나라별", table: { headers: ["목적지", "우체국 EMS"], rows: [["US 미국", "3~4일"]] } },
+          { label: "서비스별", groups: [{ title: "", subtitle: "", cards: [{ title: "우체국 EMS", badge: "4~7일", body: "" }] }] },
+        ],
+      }],
+    });
+    const section = guide.sections.find((item) => item.title === "우체국 EMS 배송기간");
+    expect(section?.tabs.map((item) => item.label)).toEqual([""]);
+    expect(section?.tabs[0].table?.headers).toEqual(["목적지", "우체국 EMS", "EMS 프리미엄"]);
+    expect(section?.tabs[0].table?.rows[0]).toEqual(["US 미국", "3~4일", "3~4일"]);
+  });
+
   it("falls back when nothing was saved", () => {
     expect(normalizeTrackGuide({ sections: [] }).sections.length).toBe(DEFAULT_TRACK_GUIDE.sections.length);
     expect(DEFAULT_TRACK_GUIDE.sections[0].tabs.map((item) => item.label)).toEqual([
