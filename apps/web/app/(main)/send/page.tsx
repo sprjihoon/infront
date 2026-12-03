@@ -96,11 +96,11 @@ function SendForm() {
             <p className="text-sm font-bold text-gray-900">배송 방법을 선택해 주세요</p>
             <button type="button" onClick={() => { setMode("agency"); setStep(2); }} className="w-full rounded-2xl border border-gray-100 bg-white px-4 py-4 text-left">
               <p className="text-sm font-bold text-gray-900">배송대행</p>
-              <p className="text-xs text-gray-500 mt-1">포장한 박스를 우체국이 무료로 방문 픽업해 해외로 보냅니다.</p>
+              <p className="text-xs text-gray-500 mt-1">포장한 박스를 우체국이 무료로 방문 픽업합니다. 국내와 해외 모두 보낼 수 있습니다.</p>
             </button>
             <button type="button" onClick={() => { setMode("bundle"); setStep(2); }} className="w-full rounded-2xl border border-gray-100 bg-white px-4 py-4 text-left">
               <p className="text-sm font-bold text-gray-900">묶음배송</p>
-              <p className="text-xs text-gray-500 mt-1">쇼핑몰 주문을 센터가 받아 무료로 보관하고, 합포장해 해외로 보냅니다.</p>
+              <p className="text-xs text-gray-500 mt-1">쇼핑몰 주문을 센터가 받아 합포장합니다. 국내와 해외 모두 보낼 수 있습니다.</p>
             </button>
           </section>
         )}

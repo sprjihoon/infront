@@ -66,7 +66,7 @@ export default function InboundPage() {
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
-                받을 사람에게 보내는 물건입니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
+                받을 사람에게 보내는 물건입니다. 국내와 해외 모두 보낼 수 있습니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
               </p>
             </div>
           </div>
@@ -92,7 +92,7 @@ export default function InboundPage() {
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
-                쇼핑몰 주문을 센터로 보냅니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
+                쇼핑몰 주문을 센터로 모읍니다. 국내와 해외 모두 보낼 수 있습니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
               </p>
             </div>
           </div>

@@ -23,8 +23,8 @@ export default function ProcessPage() {
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
       <div className="bg-white border-b border-gray-100 px-4 py-4">
-        <h1 className="text-base font-bold text-gray-900">해외 보내는 절차</h1>
-        <p className="text-xs text-gray-400 mt-0.5">신청부터 도착까지</p>
+        <h1 className="text-base font-bold text-gray-900">보내는 절차</h1>
+        <p className="text-xs text-gray-400 mt-0.5">국내와 해외 모두 보낼 수 있습니다. 아래는 해외 발송 절차입니다.</p>
       </div>
 
       <div className="px-4 py-4 space-y-3">

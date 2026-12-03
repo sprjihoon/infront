@@ -621,12 +621,17 @@ function PickupPageInner() {
                   Step {step} / {STEP_LABELS.length}
                 </p>
                 <h1 className="text-sm font-bold text-gray-900 truncate">{STEP_LABELS[step - 1]}</h1>
+                {inboundPurpose === "shipping" && (
+                  <p className="text-[11px] text-gray-500">국내와 해외 모두 보낼 수 있습니다</p>
+                )}
               </>
             ) : (
               <div>
                 <h1 className="text-base font-bold text-gray-900">우체국 수거 신청</h1>
                 {inboundPurpose === "storage" || inboundPurpose === "shipping" ? (
-                  <p className="text-xs text-gray-400">{inboundPurpose === "storage" ? "보관으로 접수합니다" : "배송으로 접수합니다"}</p>
+                  <p className="text-xs text-gray-400">
+                    {inboundPurpose === "storage" ? "보관으로 접수합니다" : "국내와 해외 모두 보낼 수 있습니다"}
+                  </p>
                 ) : null}
               </div>
             )}
@@ -1192,7 +1197,7 @@ function PickupPageInner() {
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                   {inboundPurpose === "storage"
                     ? "센터에 도착하면 보관함에 들어갑니다. 입고 후 7일이 지나면 장기보관이 시작됩니다."
-                    : "센터에 도착하면 출고를 기다립니다. 우체국 방문 픽업은 무료이고, 23:59까지 신청하면 다음 영업일입니다. 주말과 공휴일은 빠집니다. 부피 축소와 전체 테이핑은 운임에 포함됩니다."}
+                    : "국내와 해외 모두 보낼 수 있습니다. 센터에 도착하면 출고를 기다립니다. 우체국 방문 픽업은 무료이고, 23:59까지 신청하면 다음 영업일입니다. 주말과 공휴일은 빠집니다. 부피 축소와 전체 테이핑은 운임에 포함됩니다."}
                 </p>
               </div>
             ) : (
@@ -1200,7 +1205,7 @@ function PickupPageInner() {
               <div className="rounded-xl border border-gray-100 bg-white px-4 py-3.5">
                 <p className="text-sm font-bold text-gray-900">배송으로 접수합니다</p>
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                  센터에 도착하면 출고를 기다립니다. 우체국 방문 픽업은 무료이고, 23:59까지 신청하면 다음 영업일입니다. 주말과 공휴일은 빠집니다.
+                  국내와 해외 모두 보낼 수 있습니다. 센터에 도착하면 출고를 기다립니다. 우체국 방문 픽업은 무료이고, 23:59까지 신청하면 다음 영업일입니다. 주말과 공휴일은 빠집니다.
                 </p>
               </div>
 
@@ -1395,8 +1400,14 @@ function PickupPageInner() {
                 {agreed && <CheckCircle className="w-3.5 h-3.5 text-white" />}
               </div>
               <p className="text-sm text-gray-700 leading-relaxed">
-                위 안내 내용을 확인했으며,{" "}
-                <span className="font-bold text-brand-600">입고 후 실제 보관 사이즈 기준으로 보관료가 산정될 수 있음</span>에 동의합니다.
+                {inboundPurpose === "storage" ? (
+                  <>
+                    위 안내 내용을 확인했으며,{" "}
+                    <span className="font-bold text-brand-600">입고 후 실제 보관 사이즈 기준으로 보관료가 산정될 수 있음</span>에 동의합니다.
+                  </>
+                ) : (
+                  <>위 안내 내용을 확인했으며, 이에 동의합니다.</>
+                )}
                 <span className="text-red-400 ml-1">*필수</span>
               </p>
             </button>

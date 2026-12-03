@@ -347,12 +347,17 @@ function RegisterParcelPageInner() {
                   Step {step} / {STEP_LABELS.length}
                 </p>
                 <p className="text-sm font-bold text-gray-900 truncate">{STEP_LABELS[step - 1]}</p>
+                {inboundPurpose === "shipping" && (
+                  <p className="text-[11px] text-gray-500">국내와 해외 모두 보낼 수 있습니다</p>
+                )}
               </>
             ) : (
               <div>
                 <h1 className="text-base font-bold text-gray-900">직접 보내기</h1>
                 {inboundPurpose === "storage" || inboundPurpose === "shipping" ? (
-                  <p className="text-xs text-gray-400">{inboundPurpose === "storage" ? "보관으로 접수합니다" : "배송으로 접수합니다"}</p>
+                  <p className="text-xs text-gray-400">
+                    {inboundPurpose === "storage" ? "보관으로 접수합니다" : "국내와 해외 모두 보낼 수 있습니다"}
+                  </p>
                 ) : null}
               </div>
             )}
