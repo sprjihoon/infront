@@ -21,7 +21,8 @@ describe("normalizeTrackGuide", () => {
       ],
     });
     expect(guide.sections).toHaveLength(1);
-    expect(guide.sections[0].title).toBe("EMS란");
+    expect(guide.sections[0].title).toBe("EMS 참고 자료");
+    expect(guide.sections[0].tabs[0].label).toBe("EMS란");
     expect(guide.sections[0].tabs[0].groups[0].cards[0]).toMatchObject({
       title: "나라마다",
       badge: "참고",
@@ -62,10 +63,10 @@ describe("normalizeTrackGuide", () => {
         ],
       }],
     });
-    const section = guide.sections.find((item) => item.title === "우체국 EMS 배송기간");
-    expect(section?.tabs.map((item) => item.label)).toEqual([""]);
-    expect(section?.tabs[0].table?.headers).toEqual(["목적지", "우체국 EMS", "EMS 프리미엄"]);
-    expect(section?.tabs[0].table?.rows[0]).toEqual(["US 미국", "3~4일", "3~4일"]);
+    const section = guide.sections.find((item) => item.title === "EMS 참고 자료");
+    const delivery = section?.tabs.find((item) => item.label === "우체국 EMS 배송기간");
+    expect(delivery?.table?.headers).toEqual(["목적지", "우체국 EMS", "EMS 프리미엄"]);
+    expect(delivery?.table?.rows[0]).toEqual(["US 미국", "3~4일", "3~4일"]);
   });
 
   it("puts the delivery table directly above size limits and the help sections last", () => {
@@ -79,13 +80,12 @@ describe("normalizeTrackGuide", () => {
       ],
     });
     expect(guide.sections.map((section) => section.title)).toEqual([
-      "우체국 EMS 배송기간",
-      "EMS 규격·요금 참고 자료",
+      "EMS 참고 자료",
       "조회가 안 될 때",
       "자주 묻는 질문",
       "문의처",
     ]);
-    expect(guide.sections[1].tabs.map((item) => item.label)).toEqual(["나라별 최대 규격"]);
+    expect(guide.sections[0].tabs.map((item) => item.label)).toEqual(["나라별 최대 규격", "우체국 EMS 배송기간"]);
   });
 
   it("bundles size and volume into one reference section", () => {
@@ -95,7 +95,7 @@ describe("normalizeTrackGuide", () => {
         { title: "길이·부피 계산", tabs: [{ label: "", table: { headers: ["항목", "계산식"], rows: [["부피중량", "가로 x 세로 x 높이 / 6,000"]] } }] },
       ],
     });
-    expect(guide.sections.map((section) => section.title)).toEqual(["EMS 규격·요금 참고 자료"]);
+    expect(guide.sections.map((section) => section.title)).toEqual(["EMS 참고 자료"]);
     expect(guide.sections[0].tabs.map((item) => item.label)).toEqual(["나라별 최대 규격", "길이·부피 계산"]);
   });
 

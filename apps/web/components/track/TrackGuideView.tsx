@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { GuideSection, GuideTab } from "@/lib/track-guide";
 
-const FOLDED_SECTIONS = new Set(["조회가 안 될 때", "자주 묻는 질문", "EMS 규격·요금 참고 자료"]);
+const FOLDED_SECTIONS = new Set(["조회가 안 될 때", "자주 묻는 질문", "EMS 참고 자료", "EMS 규격·요금 참고 자료"]);
 
 function placeCell(value: string) {
   const match = value.match(/^([A-Z]{2})\s+(.+)$/);

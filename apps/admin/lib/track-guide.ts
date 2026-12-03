@@ -126,40 +126,8 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
       ],
     },
     {
-      title: "EMS란",
-      intro: "EMS(국제특급우편)는 한 회사가 아니라 만국우편연합(UPU) 산하 각 나라 우체국이 함께 운영하는 국제 특송 우편입니다. 한국 우정사업본부도 회원입니다.",
-      tabs: [
-        tab("", [
-          group("", "", [
-            card("나라마다 이름이 다릅니다", "싱가포르는 Speedpost Priority, 인도는 EMS Speed Post, 뉴질랜드는 International Courier라는 이름으로 EMS를 배달합니다. 현지 조회 화면에 EMS라는 말이 없어도 같은 물품입니다."),
-            card("구간마다 기록하는 곳이 다릅니다", "한국 안에서는 우리 우체국이, 도착 뒤에는 그 나라 우체국이 기록합니다. 그래서 비행기로 넘어가는 동안에는 기록이 비어 있을 수 있습니다."),
-            card("EMS 본부는 개별 조회를 하지 않습니다", "EMS 협동조합과 UPU는 물품 하나하나의 문의를 받지 않고 전화로 조회해 주지도 않습니다. 보낸 우체국이나 도착국 우체국에 문의해야 합니다."),
-          ]),
-        ]),
-      ],
-    },
-    {
-      title: "우체국 EMS 배송기간",
-      intro: "우체국 EMS와 EMS 프리미엄의 예상 소요일은 같습니다. 도착 나라와 현지 통관에 따라 달라집니다.",
-      tabs: [
-        tab("", [], "일수에는 접수일, 주말, 공휴일, 통관 기간이 들어가지 않습니다. 인프론트 출고 기준입니다.", {
-          headers: ["목적지", "우체국 EMS", "EMS 프리미엄"],
-          rows: [
-            ["US 미국", "3~4일", "3~4일"],
-            ["JP 일본", "2~3일", "2~3일"],
-            ["CN 중국", "3~4일", "3~4일"],
-            ["GB 영국", "4~6일", "4~6일"],
-            ["AU 호주", "3~4일", "3~4일"],
-            ["CA 캐나다", "4~6일", "4~6일"],
-            ["HK 홍콩", "2~3일", "2~3일"],
-            ["SG 싱가포르", "3~5일", "3~5일"],
-          ],
-        }),
-      ],
-    },
-    {
-      title: "EMS 규격·요금 참고 자료",
-      intro: "나라별 크기 상한과 부피중량입니다. 요금은 실중량과 부피중량 중 큰 값으로 계산하고, 세 조건을 모두 넘지 않아야 접수됩니다.",
+      title: "EMS 참고 자료",
+      intro: "나라별 규격, 길이·둘레 계산, 배송기간, EMS 안내를 한곳에 모았습니다.",
       tabs: [
         tab("나라별 최대 규격", [], "표에 없는 나라는 우체국 EMS 사이트에서 다시 확인합니다. 수치는 우체국 공개 안내를 옮긴 것이며, 바뀌면 이 화면에서 고칩니다.", {
           headers: ["국가", "최대 중량", "가장 긴 변", "길이+둘레"],
@@ -176,7 +144,7 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
             ["프랑스 (FR)", "30kg", "150cm", "300cm"],
           ],
         }),
-        tab("길이·부피 계산", [], "단위는 cm, kg입니다. 6,000은 우체국 EMS 기준입니다.", {
+        tab("길이·부피 계산", [], "단위는 cm, kg입니다. 6,000은 우체국 EMS 기준입니다. 요금은 실중량과 부피중량 중 큰 값으로 계산하고, 세 조건을 모두 넘지 않아야 접수됩니다.", {
           headers: ["항목", "계산식", "예"],
           rows: [
             ["길이+둘레", "가장 긴 변 + (나머지 두 변의 합 x 2)", "60 x 50 x 50 = 260cm"],
@@ -184,6 +152,26 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
             ["청구중량", "실중량과 부피중량 중 큰 값", "실중량 2kg, 부피 4kg이면 4kg"],
           ],
         }),
+        tab("우체국 EMS 배송기간", [], "우체국 EMS와 EMS 프리미엄의 예상 소요일은 같습니다. 일수에는 접수일, 주말, 공휴일, 통관 기간이 들어가지 않습니다. 인프론트 출고 기준입니다.", {
+          headers: ["목적지", "우체국 EMS", "EMS 프리미엄"],
+          rows: [
+            ["US 미국", "3~4일", "3~4일"],
+            ["JP 일본", "2~3일", "2~3일"],
+            ["CN 중국", "3~4일", "3~4일"],
+            ["GB 영국", "4~6일", "4~6일"],
+            ["AU 호주", "3~4일", "3~4일"],
+            ["CA 캐나다", "4~6일", "4~6일"],
+            ["HK 홍콩", "2~3일", "2~3일"],
+            ["SG 싱가포르", "3~5일", "3~5일"],
+          ],
+        }),
+        tab("EMS란", [
+          group("", "", [
+            card("나라마다 이름이 다릅니다", "싱가포르는 Speedpost Priority, 인도는 EMS Speed Post, 뉴질랜드는 International Courier라는 이름으로 EMS를 배달합니다. 현지 조회 화면에 EMS라는 말이 없어도 같은 물품입니다."),
+            card("구간마다 기록하는 곳이 다릅니다", "한국 안에서는 우리 우체국이, 도착 뒤에는 그 나라 우체국이 기록합니다. 그래서 비행기로 넘어가는 동안에는 기록이 비어 있을 수 있습니다."),
+            card("EMS 본부는 개별 조회를 하지 않습니다", "EMS 협동조합과 UPU는 물품 하나하나의 문의를 받지 않고 전화로 조회해 주지도 않습니다. 보낸 우체국이나 도착국 우체국에 문의해야 합니다."),
+          ]),
+        ], "EMS(국제특급우편)는 한 회사가 아니라 만국우편연합(UPU) 산하 각 나라 우체국이 함께 운영하는 국제 특송 우편입니다. 한국 우정사업본부도 회원입니다."),
       ],
     },
     {
@@ -336,10 +324,14 @@ export function normalizeTrackGuide(raw: unknown): TrackGuide {
     .filter((section): section is GuideSection => section !== null)
     .filter((section) => !removed.has(section.title));
   if (sections.length === 0) return DEFAULT_TRACK_GUIDE;
-  const delivery = DEFAULT_TRACK_GUIDE.sections.find((section) => section.title === "우체국 EMS 배송기간");
+  const delivery = DEFAULT_TRACK_GUIDE.sections
+    .find((section) => section.title === "EMS 참고 자료")
+    ?.tabs.find((item) => item.label === "우체국 EMS 배송기간");
   const updated = sections.map((section) => {
     const oldTabs = section.tabs.some((item) => item.label === "나라별" || item.label === "서비스별");
-    return section.title === "우체국 EMS 배송기간" && oldTabs && delivery ? delivery : section;
+    return section.title === "우체국 EMS 배송기간" && oldTabs && delivery
+      ? { title: section.title, intro: section.intro, tabs: [{ ...delivery, label: "" }] }
+      : section;
   });
   const bundled = bundleReference(updated);
   const bottomTitles = ["조회가 안 될 때", "자주 묻는 질문", "문의처"];
@@ -347,37 +339,39 @@ export function normalizeTrackGuide(raw: unknown): TrackGuide {
     .map((title) => bundled.find((section) => section.title === title))
     .filter((section): section is GuideSection => section !== undefined);
   const rest = bundled.filter((section) => !bottomTitles.includes(section.title));
-  const anchorTitle = rest.some((section) => section.title === "EMS 규격·요금 참고 자료")
-    ? "EMS 규격·요금 참고 자료"
-    : "나라별 최대 규격";
-  const anchorAt = rest.findIndex((section) => section.title === anchorTitle);
-  const deliveryAt = rest.findIndex((section) => section.title === "우체국 EMS 배송기간");
-  if (anchorAt >= 0 && deliveryAt >= 0 && deliveryAt !== anchorAt - 1) {
-    const [period] = rest.splice(deliveryAt, 1);
-    rest.splice(rest.findIndex((section) => section.title === anchorTitle), 0, period);
-  }
   return { sections: [...rest, ...bottom] };
 }
 
-const REFERENCE_SOURCES = ["나라별 최대 규격", "길이·부피 계산"];
+const BUNDLE_TITLE = "EMS 참고 자료";
+const OLD_BUNDLE_TITLE = "EMS 규격·요금 참고 자료";
+const BUNDLE_ORDER = ["나라별 최대 규격", "길이·부피 계산", "우체국 EMS 배송기간", "EMS란"];
 
 function bundleReference(sections: GuideSection[]): GuideSection[] {
-  const sources = REFERENCE_SOURCES
-    .map((title) => sections.find((section) => section.title === title))
-    .filter((section): section is GuideSection => section !== undefined);
+  const absorbed = new Set<string>([BUNDLE_TITLE, OLD_BUNDLE_TITLE, ...BUNDLE_ORDER]);
+  const sources = sections.filter((section) => absorbed.has(section.title));
   if (sources.length === 0) return sections;
-  const rest = sections.filter((section) => !REFERENCE_SOURCES.includes(section.title));
-  if (rest.some((section) => section.title === "EMS 규격·요금 참고 자료")) return rest;
+  if (sources.length === 1 && sources[0].title === BUNDLE_TITLE) return sections;
+  const byLabel = new Map<string, GuideTab>();
+  for (const section of sources) {
+    const named = BUNDLE_ORDER.includes(section.title);
+    for (const item of section.tabs) {
+      const label = named ? section.title : (item.label || section.title);
+      if (!byLabel.has(label)) byLabel.set(label, { ...item, label });
+    }
+  }
+  const tabs = [
+    ...BUNDLE_ORDER.map((label) => byLabel.get(label)).filter((item): item is GuideTab => item !== undefined),
+    ...[...byLabel.values()].filter((item) => !BUNDLE_ORDER.includes(item.label)),
+  ];
+  if (tabs.length === 0) return sections.filter((section) => !absorbed.has(section.title));
   const bundled: GuideSection = {
-    title: "EMS 규격·요금 참고 자료",
-    intro: "나라별 크기 상한과 부피중량입니다. 요금은 실중량과 부피중량 중 큰 값으로 계산하고, 세 조건을 모두 넘지 않아야 접수됩니다.",
-    tabs: sources.flatMap((section) => section.tabs.map((item) => ({
-      ...item,
-      label: item.label || section.title,
-    }))),
+    title: BUNDLE_TITLE,
+    intro: "나라별 규격, 길이·둘레 계산, 배송기간, EMS 안내를 한곳에 모았습니다.",
+    tabs,
   };
-  const insertAt = sections.findIndex((section) => REFERENCE_SOURCES.includes(section.title));
-  const before = sections.slice(0, insertAt).filter((section) => !REFERENCE_SOURCES.includes(section.title)).length;
+  const rest = sections.filter((section) => !absorbed.has(section.title));
+  const insertAt = sections.findIndex((section) => absorbed.has(section.title));
+  const before = sections.slice(0, insertAt).filter((section) => !absorbed.has(section.title)).length;
   rest.splice(before, 0, bundled);
   return rest;
 }
