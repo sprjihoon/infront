@@ -158,10 +158,10 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
       ],
     },
     {
-      title: "나라별 최대 규격",
-      intro: "세 조건을 모두 넘지 않아야 접수됩니다. 중량은 실중량과 부피중량 중 큰 값입니다.",
+      title: "EMS 규격·요금 참고 자료",
+      intro: "나라별 크기 상한과 부피중량입니다. 요금은 실중량과 부피중량 중 큰 값으로 계산하고, 세 조건을 모두 넘지 않아야 접수됩니다.",
       tabs: [
-        tab("", [], "표에 없는 나라는 우체국 EMS 사이트에서 다시 확인합니다. 수치는 우체국 공개 안내를 옮긴 것이며, 바뀌면 이 화면에서 고칩니다.", {
+        tab("나라별 최대 규격", [], "표에 없는 나라는 우체국 EMS 사이트에서 다시 확인합니다. 수치는 우체국 공개 안내를 옮긴 것이며, 바뀌면 이 화면에서 고칩니다.", {
           headers: ["국가", "최대 중량", "가장 긴 변", "길이+둘레"],
           rows: [
             ["미국 (US)", "30kg", "150cm", "275cm"],
@@ -176,13 +176,7 @@ export const DEFAULT_TRACK_GUIDE: TrackGuide = {
             ["프랑스 (FR)", "30kg", "150cm", "300cm"],
           ],
         }),
-      ],
-    },
-    {
-      title: "길이·부피 계산",
-      intro: "위 상한과 대조할 때 쓰는 식입니다. 단위는 cm, kg입니다.",
-      tabs: [
-        tab("", [], "6,000은 우체국 EMS 기준입니다.", {
+        tab("길이·부피 계산", [], "단위는 cm, kg입니다. 6,000은 우체국 EMS 기준입니다.", {
           headers: ["항목", "계산식", "예"],
           rows: [
             ["길이+둘레", "가장 긴 변 + (나머지 두 변의 합 x 2)", "60 x 50 x 50 = 260cm"],
@@ -347,16 +341,43 @@ export function normalizeTrackGuide(raw: unknown): TrackGuide {
     const oldTabs = section.tabs.some((item) => item.label === "나라별" || item.label === "서비스별");
     return section.title === "우체국 EMS 배송기간" && oldTabs && delivery ? delivery : section;
   });
+  const bundled = bundleReference(updated);
   const bottomTitles = ["조회가 안 될 때", "자주 묻는 질문", "문의처"];
   const bottom = bottomTitles
-    .map((title) => updated.find((section) => section.title === title))
+    .map((title) => bundled.find((section) => section.title === title))
     .filter((section): section is GuideSection => section !== undefined);
-  const rest = updated.filter((section) => !bottomTitles.includes(section.title));
-  const sizeAt = rest.findIndex((section) => section.title === "나라별 최대 규격");
+  const rest = bundled.filter((section) => !bottomTitles.includes(section.title));
+  const anchorTitle = rest.some((section) => section.title === "EMS 규격·요금 참고 자료")
+    ? "EMS 규격·요금 참고 자료"
+    : "나라별 최대 규격";
+  const anchorAt = rest.findIndex((section) => section.title === anchorTitle);
   const deliveryAt = rest.findIndex((section) => section.title === "우체국 EMS 배송기간");
-  if (sizeAt >= 0 && deliveryAt >= 0 && deliveryAt !== sizeAt - 1) {
+  if (anchorAt >= 0 && deliveryAt >= 0 && deliveryAt !== anchorAt - 1) {
     const [period] = rest.splice(deliveryAt, 1);
-    rest.splice(rest.findIndex((section) => section.title === "나라별 최대 규격"), 0, period);
+    rest.splice(rest.findIndex((section) => section.title === anchorTitle), 0, period);
   }
   return { sections: [...rest, ...bottom] };
+}
+
+const REFERENCE_SOURCES = ["나라별 최대 규격", "길이·부피 계산"];
+
+function bundleReference(sections: GuideSection[]): GuideSection[] {
+  const sources = REFERENCE_SOURCES
+    .map((title) => sections.find((section) => section.title === title))
+    .filter((section): section is GuideSection => section !== undefined);
+  if (sources.length === 0) return sections;
+  const rest = sections.filter((section) => !REFERENCE_SOURCES.includes(section.title));
+  if (rest.some((section) => section.title === "EMS 규격·요금 참고 자료")) return rest;
+  const bundled: GuideSection = {
+    title: "EMS 규격·요금 참고 자료",
+    intro: "나라별 크기 상한과 부피중량입니다. 요금은 실중량과 부피중량 중 큰 값으로 계산하고, 세 조건을 모두 넘지 않아야 접수됩니다.",
+    tabs: sources.flatMap((section) => section.tabs.map((item) => ({
+      ...item,
+      label: item.label || section.title,
+    }))),
+  };
+  const insertAt = sections.findIndex((section) => REFERENCE_SOURCES.includes(section.title));
+  const before = sections.slice(0, insertAt).filter((section) => !REFERENCE_SOURCES.includes(section.title)).length;
+  rest.splice(before, 0, bundled);
+  return rest;
 }

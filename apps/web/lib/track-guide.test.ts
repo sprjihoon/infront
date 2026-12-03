@@ -80,11 +80,23 @@ describe("normalizeTrackGuide", () => {
     });
     expect(guide.sections.map((section) => section.title)).toEqual([
       "우체국 EMS 배송기간",
-      "나라별 최대 규격",
+      "EMS 규격·요금 참고 자료",
       "조회가 안 될 때",
       "자주 묻는 질문",
       "문의처",
     ]);
+    expect(guide.sections[1].tabs.map((item) => item.label)).toEqual(["나라별 최대 규격"]);
+  });
+
+  it("bundles size and volume into one reference section", () => {
+    const guide = normalizeTrackGuide({
+      sections: [
+        { title: "나라별 최대 규격", tabs: [{ label: "", table: { headers: ["국가", "중량"], rows: [["미국", "30kg"]] } }] },
+        { title: "길이·부피 계산", tabs: [{ label: "", table: { headers: ["항목", "계산식"], rows: [["부피중량", "가로 x 세로 x 높이 / 6,000"]] } }] },
+      ],
+    });
+    expect(guide.sections.map((section) => section.title)).toEqual(["EMS 규격·요금 참고 자료"]);
+    expect(guide.sections[0].tabs.map((item) => item.label)).toEqual(["나라별 최대 규격", "길이·부피 계산"]);
   });
 
   it("falls back when nothing was saved", () => {

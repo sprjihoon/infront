@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { GuideSection, GuideTab } from "@/lib/track-guide";
 
-const FOLDED_SECTIONS = new Set(["조회가 안 될 때", "자주 묻는 질문"]);
+const FOLDED_SECTIONS = new Set(["조회가 안 될 때", "자주 묻는 질문", "EMS 규격·요금 참고 자료"]);
 
 function placeCell(value: string) {
   const match = value.match(/^([A-Z]{2})\s+(.+)$/);
@@ -119,6 +119,7 @@ function Section({ section }: { section: GuideSection }) {
     </div>
   );
   const intro = section.intro && <p className="text-xs leading-relaxed text-gray-500">{section.intro}</p>;
+  const nestedTabs = visibleTabs.length > 1 && section.tabs.every((item) => item.label);
   if (FOLDED_SECTIONS.has(section.title)) {
     return (
       <section className="rounded-2xl bg-white shadow-sm">
@@ -129,8 +130,21 @@ function Section({ section }: { section: GuideSection }) {
           </summary>
           <div className="space-y-3 px-4 pb-4">
             {intro}
-            {tabs}
-            <TabBody tab={current} foldCards />
+            {nestedTabs ? (
+              section.tabs.map((item, tabIndex) => (
+                <details key={`${item.label}-${tabIndex}`} className="group/card rounded-xl border border-gray-100">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 [&::-webkit-details-marker]:hidden">
+                    <span className="text-sm font-semibold text-gray-900">{item.label}</span>
+                    <ChevronDown size={14} className="shrink-0 text-gray-400 transition-transform group-open/card:rotate-180" />
+                  </summary>
+                  <div className="px-3 pb-3">
+                    <TabBody tab={item} />
+                  </div>
+                </details>
+              ))
+            ) : (
+              <TabBody tab={current} foldCards />
+            )}
           </div>
         </details>
       </section>
