@@ -38,7 +38,7 @@ const INTL_STEPS = [
     textColor: "text-emerald-600",
     borderColor: "border-emerald-200",
     title: "입고 & 검품",
-    subtitle: "인프론트 센터에서 꼼꼼히 확인",
+    subtitle: "센터에서 상태와 무게를 확인",
     desc: "물품이 센터에 도착하면 입고 처리 후 검품을 진행합니다. 파손·오배송 여부를 확인하고 물품 정보를 등록합니다.",
     details: [
       "도착 즉시 입고 알림 앱으로 전송",
@@ -73,11 +73,11 @@ const INTL_STEPS = [
     borderColor: "border-orange-200",
     title: "국제 배송",
     subtitle: "우체국 EMS로 전 세계 발송",
-    desc: "결제가 완료되면 우체국 EMS로 국제 발송이 시작됩니다. 앱에서 실시간으로 배송 현황을 추적할 수 있습니다.",
+    desc: "결제가 완료되면 우체국 EMS로 국제 발송이 시작됩니다. 앱에서 운송장으로 위치를 볼 수 있습니다.",
     details: [
       "결제 완료 다음 영업일 발송 (원칙)",
       "우체국 EMS 추적번호 발급",
-      "앱에서 실시간 배송 현황 확인",
+      "앱에서 운송장으로 위치 확인",
       "도착 국가 세관 통과 후 최종 배달",
     ],
   },
@@ -202,11 +202,11 @@ const DOMESTIC_STEPS = [
     borderColor: "border-cyan-200",
     title: "우체국 소포 발송",
     subtitle: "D+1 국내 배송 완료",
-    desc: "결제 완료 후 다음 영업일에 우체국 소포로 발송됩니다. 앱에서 운송장 번호와 배송 현황을 실시간으로 확인할 수 있습니다.",
+    desc: "결제 완료 후 다음 영업일에 우체국 소포로 발송됩니다. 앱에서 운송장 번호로 위치를 볼 수 있습니다.",
     details: [
       "결제 완료 다음 영업일 발송",
       "우체국 소포 운송장 번호 발급",
-      "앱에서 배송 현황 실시간 추적",
+      "앱에서 운송장으로 위치 확인",
       "일반 소포: D+1 배달 완료 (평일 기준)",
     ],
   },
@@ -513,7 +513,7 @@ export default function GuidePage() {
                   <Truck size={22} className="text-white" />
                   <div>
                     <p className="text-white text-sm font-semibold">수거 신청</p>
-                    <p className="text-brand-200 text-xs">지금 바로 시작</p>
+                    <p className="text-brand-200 text-xs">주소와 희망일</p>
                   </div>
                 </Link>
                 <Link

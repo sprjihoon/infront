@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { Home, Package, Truck, Send, User } from "lucide-react";
 
 const TABS = [
-  { href: "/home",      label: "홈",     icon: Home },
+  { href: "/home",      label: "홈",   icon: Home },
   { href: "/inbound",   label: "접수", icon: Truck },
-  { href: "/storage",   label: "스토리지", icon: Package },
-  { href: "/shipping",  label: "출고신청", icon: Send },
-  { href: "/mypage",    label: "MY",     icon: User },
+  { href: "/storage",   label: "보관", icon: Package },
+  { href: "/shipping",  label: "출고", icon: Send },
+  { href: "/mypage",    label: "마이", icon: User },
 ];
 
 export default function BottomTabBar() {
@@ -37,7 +37,7 @@ export default function BottomTabBar() {
                 strokeWidth={active ? 2.5 : 1.8}
               />
               <span
-                className={`text-[9px] font-medium ${
+                className={`text-xs font-medium ${
                   active ? "text-brand-600" : "text-gray-400"
                 }`}
               >

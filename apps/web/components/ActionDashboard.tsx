@@ -41,7 +41,11 @@ export default function ActionDashboard() {
     staleTime: 30_000,
   });
 
-  if (isLoading || isError || !data) {
+  if (isError) {
+    return <p className="text-sm text-gray-500">진행현황을 불러오지 못했습니다.</p>;
+  }
+
+  if (isLoading || !data) {
     return null;
   }
 
@@ -65,11 +69,10 @@ export default function ActionDashboard() {
     );
   }
 
-  const card = cards[0];
   return (
     <div className="space-y-2.5">
       <h2 className="text-sm font-bold text-gray-700 tracking-tight">진행현황</h2>
-      {[card].map((card) => (
+      {cards.map((card) => (
         <div
           key={card.id}
           className={`rounded-2xl p-4 ${

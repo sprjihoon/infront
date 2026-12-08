@@ -78,10 +78,9 @@ export default function HomeClient() {
         <p className="text-sm font-bold text-gray-900">모두 무료</p>
         <div className="grid grid-cols-2 gap-2">
           {[
-            ["전국 무료 픽업", "23:59까지 신청하면 다음 영업일 우체국 방문"],
+            ["전국 무료 픽업", "23:59까지 신청하면 다음 영업일 방문수거"],
             ["부피 축소와 테이핑", "빈 공간을 줄이고 전체를 테이핑합니다"],
             ["카드 수수료", "국내·해외 카드와 간편결제 수수료 없음"],
-            ["EMS 10%", "호주·뉴질랜드 포함. 그 외 아시아는 제외"],
           ].map(([title, body]) => (
             <div key={title} className="rounded-2xl bg-white px-3 py-3 shadow-sm">
               <p className="text-sm font-bold text-gray-900">{title}</p>
@@ -94,11 +93,11 @@ export default function HomeClient() {
       <div className="grid grid-cols-2 gap-2">
         <Link href="/inbound/method?purpose=shipping" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
           <p className="text-sm font-bold text-gray-900">배송대행</p>
-          <p className="text-xs text-gray-500 mt-1">가진 박스를 무료 픽업</p>
+          <p className="text-xs text-gray-500 mt-1">센터에 넣은 뒤 출고</p>
         </Link>
         <Link href="/inbound/method?purpose=shipping" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
           <p className="text-sm font-bold text-gray-900">묶음배송</p>
-          <p className="text-xs text-gray-500 mt-1">쇼핑몰 주문을 센터로</p>
+          <p className="text-xs text-gray-500 mt-1">센터에 모은 뒤 출고 때 묶음</p>
         </Link>
         <Link href="/shipping-calc" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
           <p className="text-sm font-bold text-gray-900">요금 계산</p>

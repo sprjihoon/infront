@@ -92,8 +92,10 @@ export default function HeroBanner() {
             aria-label={`${dot + 1}번째 배너`}
             aria-current={dot === index}
             onClick={() => go(dot)}
-            className={`h-1.5 rounded-full ${dot === index ? "w-5 bg-gray-900" : "w-1.5 bg-gray-300"}`}
-          />
+            className="inline-flex h-11 w-11 items-center justify-center"
+          >
+            <span className={`h-1.5 rounded-full ${dot === index ? "w-5 bg-gray-900" : "w-1.5 bg-gray-300"}`} />
+          </button>
         ))}
       </div>
     </section>

@@ -365,7 +365,7 @@ export default function StorageClient({ initialData }: { initialData?: Dashboard
       <div className="bg-white border-b border-gray-100 px-4 py-4 flex items-center justify-between sticky top-0 z-20">
         <div>
           <h1 className="text-base font-bold text-gray-900">내 블록 보관함</h1>
-          <p className="text-xs text-gray-400 mt-0.5">물품을 안전하게 보관해 드립니다</p>
+          <p className="text-xs text-gray-400 mt-0.5">블록과 보관 중인 물건</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -597,7 +597,7 @@ export default function StorageClient({ initialData }: { initialData?: Dashboard
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-blue-900">보관 공간을 미리 확보하세요</p>
-                    <p className="text-xs text-blue-700 mt-0.5 leading-snug">용량을 확장하면 더 많은 물품을 안전하게 보관할 수 있어요.</p>
+                    <p className="text-xs text-blue-700 mt-0.5 leading-snug">용량을 늘리면 더 많은 물건을 넣습니다.</p>
                   </div>
                   <button
                     type="button"
@@ -1462,8 +1462,8 @@ function EmptyState() {
       </div>
       <p className="text-sm font-bold text-gray-700 mb-1">보관 중인 스토리지가 없습니다</p>
       <p className="text-xs text-gray-400 text-center mb-6">
-        계절 옷, 이사 짐, 유학 준비물 등<br />
-        무엇이든 안전하게 보관해 드립니다
+        계절 옷, 이사 짐, 유학 준비물을<br />
+        센터 보관함에 넣습니다
       </p>
       <Link
         href="/storage/new"
