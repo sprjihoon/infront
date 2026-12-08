@@ -114,6 +114,7 @@ const COVERS: Box[] = [
   [323.2, 371.2, 363.4, 384.4],
 ];
 
+const MERCHANDISE_MARK: Box = [132.8, 400.2, 140.2, 409.2];
 const KPACKET_BARCODE: Box = [98.16, 149.04, 274.08, 174.0];
 const KPACKET_BARCODE_BARS: Box = [111.25, 149.25, 260.5, 172.68];
 const KPACKET_COVERS: Box[] = [
@@ -237,6 +238,16 @@ class Sheet {
     if (!text) return;
     const width = this.widthOf(text, size, font);
     this.at([(x0 + x1 - width) / 2, baseline], text, size, font);
+  }
+
+  atFit(point: Point, value: unknown, size: number, maxWidth: number, font: 'helv' | 'hebi' = 'helv') {
+    const text = value == null ? '' : String(value);
+    if (!text.trim()) return;
+    let current = size;
+    while (current > 6 && this.widthOf(text, current, font) > maxWidth) {
+      current = Math.round((current - 0.3) * 100) / 100;
+    }
+    this.at(point, text, current, font);
   }
 
   right(x1: number, baseline: number, value: unknown, size: number, font: 'helv' | 'hebi' = 'helv') {
@@ -384,12 +395,7 @@ function weightsForLayout(data: OfficialLabelData, layout: Layout) {
   const shownVolume = length && width && height
     ? Math.trunc((length * width * height) / 6)
     : premiumVolume;
-  const shownActual = Math.max(raw, premiumVolume);
-  if (items.length === 1) {
-    const net = String(items[0].net_weight_g || '').trim();
-    if (!net || net === String(raw)) items[0].net_weight_g = String(shownActual);
-  }
-  return { items, actual: shownActual, volume: shownVolume };
+  return { items, actual: Math.max(raw, premiumVolume), volume: shownVolume };
 }
 
 async function barcodePng(value: string) {
@@ -416,6 +422,7 @@ function fillEms(sheet: Sheet, data: OfficialLabelData, layout: Layout) {
   }
   const { items, actual, volume } = weightsForLayout(data, layout);
   for (const box of COVERS) sheet.cover(box);
+  if (data.contents_type === 'document') sheet.cover(MERCHANDISE_MARK);
   sheet.cover(BARCODE);
 
   sheet.at(layout.tracking, data.regino, 17.99, 'hebi');
@@ -430,7 +437,7 @@ function fillEms(sheet: Sheet, data: OfficialLabelData, layout: Layout) {
   sheet.at([88.75, 151.32], phone(sender.tel), 9.96, 'hebi');
   sheet.at([343.27, 149.88], phone(recipient.phone), 9.96, 'hebi');
   sheet.at([93.0, 170.64], sender.name, 9.96, 'hebi');
-  sheet.at([350.88, 170.28], recipient.name, 9.96, 'hebi');
+  sheet.atFit([350.88, 170.28], recipient.name, 9.96, 197, 'hebi');
   sheet.lines(61.68, 197.52, sender.address, 9.96, 210, 12.96, 'hebi', 56.76);
   sheet.lines(316.2, 202.92, recipientAddress(recipient), 9.96, layout.recipientWidth, 12.96, 'hebi', layout.recipientNextX);
   sheet.at([350.88, 287.76], recipient.email, 8.04, 'hebi');
@@ -455,7 +462,7 @@ function fillEms(sheet: Sheet, data: OfficialLabelData, layout: Layout) {
     const price = item.name_en ? money(item.unit_price_usd * (item.quantity || 1)) : '';
     sheet.at([29.4, baseline], item.name_en, 6.96);
     sheet.center(167.5, 197.4, baseline, item.quantity, 6.96);
-    sheet.center(197.4, 239.0, baseline, item.net_weight_g, 6.96);
+    // 행 중량은 총중량을 나눈 값이다. 품목 무게로 읽히지 않게 칸은 비운다.
     sheet.center(239.0, 280.8, baseline, price, 6.96);
     sheet.at([284.28, baseline], item.print_hs, 6.0);
     sheet.center(322.4, 364.2, baseline, item.origin_country, 6.96);
@@ -519,7 +526,7 @@ function fillKpacket(sheet: Sheet, data: OfficialLabelData) {
     total += unit * qty;
     sheet.at([316.2, 208.56 + shift], item.name_en, 8.04, 'hebi');
     sheet.at([399.84, 208.56 + shift], qty, 8.04, 'hebi');
-    sheet.at([413.88, 208.08 + shift], item.net_weight_g, 6.0, 'hebi');
+    // 행 중량은 총중량을 나눈 값이다. 합계 칸에만 총중량을 남긴다.
     sheet.at([441.12, 208.56 + shift], money(unit * qty), 8.04, 'hebi');
     sheet.at([464.04, 207.6 + shift], item.print_hs, 5.04, 'hebi');
     sheet.at([500.4, 208.56 + shift], item.origin_country, 8.04, 'hebi');
@@ -533,7 +540,7 @@ function fillKpacket(sheet: Sheet, data: OfficialLabelData) {
   sheet.at([86.76, 259.32], spacedDigits(sender.zip), 8.04, 'hebi');
   sheet.at([97.2, 273.48], kpacketRecipientTel(recipient.phone, recipient.country), 8.04, 'hebi');
   if (recipient.zip.trim()) sheet.at([210.96, 273.48], `ZIP: ${recipient.zip.trim()}`, 8.04, 'hebi');
-  sheet.at([69.6, 289.32], recipient.name, 9.0, 'hebi');
+  sheet.atFit([69.6, 289.32], recipient.name, 9.0, 206, 'hebi');
   const street = [recipient.addr3, recipient.addr2].map((part) => part.trim()).filter(Boolean).join(' ');
   sheet.at([69.6, 303.24], street, 9.0, 'hebi');
   sheet.at([69.6, 313.32], recipient.addr1, 9.0, 'hebi');

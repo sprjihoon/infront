@@ -79,7 +79,7 @@ export default function HeroBanner() {
         </p>
         <Link
           href={slide.href}
-          className={`mt-4 flex items-center justify-center rounded-full py-3 text-sm font-bold ${onImage ? "bg-white text-gray-900" : BUTTON_CLASS[slide.tone]}`}
+          className={`mt-4 flex items-center justify-center rounded-lg py-3 text-sm font-bold ${onImage ? "bg-white text-gray-900" : BUTTON_CLASS[slide.tone]}`}
         >
           {slide.cta}
         </Link>

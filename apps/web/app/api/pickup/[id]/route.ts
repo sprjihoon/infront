@@ -1,7 +1,7 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { cancelOrder, resolveEpostCancelReqYmd, requireEpostPhone } from '@/lib/epost/client';
+import { cancelOrder, resolveEpostCancelReqYmd, requireEpostPhone, resolveEpostOfficeSer } from '@/lib/epost/client';
 import { rebuildPickupInsertSnapshotForCancel } from '@/lib/epost/pickup-order';
 import { resolveInfrontCenterFromEnv } from '@/lib/epost/center-config';
 
@@ -92,7 +92,7 @@ export async function DELETE(
       rebuildPickupInsertSnapshotForCancel({
         custNo: (process.env.EPOST_CUSTOMER_ID ?? '').trim(),
         apprNo: first.apprNo ?? (process.env.EPOST_APPROVAL_NO ?? '').trim(),
-        officeSer: '260537802',
+        officeSer: resolveEpostOfficeSer(),
         orderNo: (parcel.epost_order_no ?? '').trim() || `CXL-${parcel.id}`,
         center: {
           ordNm: center.ordNm,

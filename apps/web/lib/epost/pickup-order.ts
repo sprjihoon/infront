@@ -22,9 +22,7 @@ import {
   EPOST_PICKUP_DETAIL_MIN_LEN,
 } from './client';
 import { normalizeEpostRetVisitYmd } from './pickup-date';
-
-/** 우체국 ordCompNm — 정확히 12byte (초과 시 ordMob 등 필드 밀림) */
-const EPOST_ORD_COMP_NM = '인프론트';
+import { EPOST_CONTRACT_COMP_NM, resolveEpostOfficeSer } from './client';
 
 export interface ReturnPickupLocation {
   name: string;
@@ -77,10 +75,10 @@ export function buildReturnPickupOrderParams(input: ReturnPickupOrderInput): Ins
     apprNo: input.apprNo,
     payType: '2',
     reqType: '2',
-    officeSer: input.officeSer,
+    officeSer: resolveEpostOfficeSer(input.officeSer),
     orderNo: input.orderNo,
-    ordCompNm: EPOST_ORD_COMP_NM,
-    ordNm: truncateUtf8Bytes(EPOST_ORD_COMP_NM, 12),
+    ordCompNm: EPOST_CONTRACT_COMP_NM,
+    ordNm: truncateUtf8Bytes(EPOST_CONTRACT_COMP_NM, 40),
     inqTelCn: centerPhone,
     ordZip: normalizeEpostZip(input.center.zip),
     ordAddr1: normalizeEpostAddr1(input.center.addr1),

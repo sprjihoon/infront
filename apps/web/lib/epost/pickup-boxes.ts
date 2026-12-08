@@ -6,7 +6,8 @@
  *
  * 반품 수거: payType=2(착불), reqType=2(반품소포)
  *   ord* = 물류센터(도착), rec* = 고객(발송) — 송장 7로 시작
- * 1회 신청 = 1박스 = InsertOrder 1회 (다박스 불가, 박스마다 별도 신청)
+ * 우체국 qty 는 운송장을 늘리지 않는다.
+ * 박스 수만큼 InsertOrder 를 반복해 운송장을 각각 받는다.
  *
  * modo 프로덕션 기본: weight=2, volume=60, microYn=N
  * UI에서는 우체국 규격(5/10/20/30kg) 선택 가능 — API에 weight/volume 전달
@@ -76,8 +77,8 @@ export const PICKUP_BOX_SIZE_MAP = Object.fromEntries(
   PICKUP_BOX_SIZES.map((s) => [s.code, s])
 ) as Record<PickupBoxSizeCode, PickupBoxSizeSpec>;
 
-/** 반품 수거 — 1박스만 (modo: 1 order = 1 insertOrder) */
-export const PICKUP_MAX_BOX_COUNT = 1;
+/** 한 번 신청에서 반복 접수할 수 있는 박스 수. 박스 1개 = InsertOrder 1회 */
+export const PICKUP_MAX_BOX_COUNT = 10;
 
 /** modo insertOrder 기본값과 동일 */
 export const PICKUP_DEFAULT_SIZE: PickupBoxSizeCode = "DEFAULT";
@@ -94,38 +95,53 @@ export function resolvePickupBoxList(input: {
   volume?: number;
 }): PickupBoxSizeSpec[] {
   if (input.boxes?.length) {
-    if (input.boxes.length > 1) {
-      throw new Error('반품 수거는 1회 1박스만 가능합니다. 박스마다 수거를 따로 신청해주세요.');
+    if (input.boxes.length > PICKUP_MAX_BOX_COUNT) {
+      throw new Error(`박스는 한 번에 ${PICKUP_MAX_BOX_COUNT}개까지 접수할 수 있습니다.`);
     }
-    const spec = PICKUP_BOX_SIZE_MAP[input.boxes[0].size_code];
-    if (!spec) throw new Error(`잘못된 박스 규격: ${input.boxes[0].size_code}`);
-    return [spec];
+    return input.boxes.map((box) => {
+      const spec = PICKUP_BOX_SIZE_MAP[box.size_code];
+      if (!spec) throw new Error(`잘못된 박스 규격: ${box.size_code}`);
+      return spec;
+    });
   }
 
-  const count = Math.min(
-    PICKUP_MAX_BOX_COUNT,
-    Math.max(1, Math.floor(input.box_count ?? 1))
-  );
-  if (count > 1) {
-    throw new Error('반품 수거는 1회 1박스만 가능합니다. 박스마다 수거를 따로 신청해주세요.');
+  const count = Math.floor(input.box_count ?? 1);
+  if (!Number.isFinite(count) || count < 1) {
+    throw new Error('박스 수는 1개 이상이어야 합니다.');
+  }
+  if (count > PICKUP_MAX_BOX_COUNT) {
+    throw new Error(`박스는 한 번에 ${PICKUP_MAX_BOX_COUNT}개까지 접수할 수 있습니다.`);
   }
 
   const sizeCode = input.box_size ?? PICKUP_DEFAULT_SIZE;
   const spec = PICKUP_BOX_SIZE_MAP[sizeCode];
   if (!spec) throw new Error(`잘못된 박스 규격: ${sizeCode}`);
 
-  return [spec];
+  return Array.from({ length: count }, () => spec);
 }
 
 export function pickupBoxSummary(spec: PickupBoxSizeSpec): string {
   return `${spec.label} · ${spec.weight}kg · ${spec.volume}cm`;
 }
 
+export function pickupBoxListSummary(specs: PickupBoxSizeSpec[]): string {
+  const groups: { spec: PickupBoxSizeSpec; count: number }[] = [];
+  for (const spec of specs) {
+    const last = groups[groups.length - 1];
+    if (last && last.spec.code === spec.code) last.count += 1;
+    else groups.push({ spec, count: 1 });
+  }
+  return groups
+    .map((group) => `${group.spec.label} ${group.count}개 · ${group.spec.weight}kg · ${group.spec.volume}cm`)
+    .join(', ');
+}
+
 import { formatEpostOrderNo } from './client';
 
 /** 우체국 InsertOrder orderNo — SPB+timestamp+seq (formatEpostOrderNo와 동일) */
-export function formatPickupOrderNo(_customerCode: string | undefined, parcelId: string): string {
-  const seq = parseInt(parcelId.replace(/[^0-9]/g, '').slice(-6) || '1', 16) % 10000 || 1;
+export function formatPickupOrderNo(_customerCode: string | undefined, parcelId: string, index = 0): string {
+  const base = parseInt(parcelId.replace(/[^0-9]/g, '').slice(-6) || '1', 16) % 10000 || 1;
+  const seq = (base + index) % 10000 || 1;
   return formatEpostOrderNo('SPB', seq);
 }
 

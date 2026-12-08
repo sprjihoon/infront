@@ -1,7 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import NextTopLoader from "nextjs-toploader";
 import { AuditCaptureFooter } from "@/components/audit/AuditCaptureChrome";
 import "./globals.css";
+
+const pretendard = localFont({
+  src: [
+    { path: "../node_modules/pretendard/dist/web/static/woff2-subset/Pretendard-Regular.subset.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/pretendard/dist/web/static/woff2-subset/Pretendard-Medium.subset.woff2", weight: "500", style: "normal" },
+    { path: "../node_modules/pretendard/dist/web/static/woff2-subset/Pretendard-SemiBold.subset.woff2", weight: "600", style: "normal" },
+    { path: "../node_modules/pretendard/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  variable: "--font-pretendard",
+});
 
 export const metadata: Metadata = {
   title: "인프론트",
@@ -29,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ko" className="h-full">
+    <html lang="ko" className={`${pretendard.variable} h-full`}>
       <head>
         {/* 아이콘 PNG 사전 로드 — 첫 진입 시 깜빡임 방지 */}
         {/* /icons/ 페이지 진입 아이콘 */}

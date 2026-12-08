@@ -12,7 +12,7 @@ import {
   assertUniquePickupOrderNos,
   type PickupBoxSizeCode,
 } from '../lib/epost/pickup-boxes';
-import { insertOrder, cancelOrder, normalizeEpostPhone, getResInfo } from '../lib/epost/client';
+import { insertOrder, cancelOrder, normalizeEpostPhone, getResInfo, resolveEpostOfficeSer, EPOST_CONTRACT_COMP_NM } from '../lib/epost/client';
 
 function loadEnv() {
   const envPath = resolve(process.cwd(), '.env.local');
@@ -33,12 +33,12 @@ function loadEnv() {
 loadEnv();
 
 const LIVE = process.argv.includes('--live');
-const OFFICE_SER = '260537802';
+const OFFICE_SER = resolveEpostOfficeSer();
 
 function centerConfig() {
   return {
-    name: (process.env.INFRONT_CENTER_NAME ?? '인프론트').trim(),
-    ordNm: (process.env.INFRONT_CENTER_ORD_NM ?? '인프론트').trim(),
+    name: (process.env.INFRONT_CENTER_NAME ?? EPOST_CONTRACT_COMP_NM).trim(),
+    ordNm: (process.env.INFRONT_CENTER_ORD_NM ?? EPOST_CONTRACT_COMP_NM).trim(),
     zip: (process.env.INFRONT_CENTER_ZIPCODE ?? '').replace(/\D/g, ''),
     addr1: (process.env.INFRONT_CENTER_ADDR1 ?? '').trim(),
     addr2: (process.env.INFRONT_CENTER_ADDR2 ?? '').trim() || '없음',
@@ -168,16 +168,16 @@ async function main() {
   }
 
   // 1) resolvePickupBoxList 단위 검증
-  const list3 = resolvePickupBoxList({ box_count: 1, box_size: 'DEFAULT' });
-  if (list3.length !== 1 || list3[0].weight !== 2) throw new Error('resolvePickupBoxList DEFAULT 실패');
+  const list3 = resolvePickupBoxList({ box_count: 3, box_size: 'DEFAULT' });
+  if (list3.length !== 3 || list3.some((item) => item.weight !== 2)) throw new Error('resolvePickupBoxList count 실패');
 
-  const mixed = resolvePickupBoxList({ box_count: 1, box_size: 'MEDIUM' });
-  if (mixed[0].weight !== 10) throw new Error('resolvePickupBoxList MEDIUM 실패');
+  const mixed = resolvePickupBoxList({ boxes: [{ size_code: 'SMALL' }, { size_code: 'MEDIUM' }] });
+  if (mixed.length !== 2 || mixed[0].weight !== 5 || mixed[1].weight !== 10) throw new Error('resolvePickupBoxList 다박스 실패');
   try {
-    resolvePickupBoxList({ boxes: [{ size_code: 'SMALL' }, { size_code: 'MEDIUM' }] });
-    throw new Error('다박스 should fail');
+    resolvePickupBoxList({ box_count: 99, box_size: 'DEFAULT' });
+    throw new Error('상한 should fail');
   } catch (e) {
-    if (!(e instanceof Error) || !e.message.includes('1박스')) throw e;
+    if (!(e instanceof Error) || !e.message.includes('10개')) throw e;
   }
   console.log('✓ resolvePickupBoxList OK');
 

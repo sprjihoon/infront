@@ -863,8 +863,8 @@ export default function PricingPage() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center py-2 border-b border-gray-50">
                   <div>
-                    <p className="text-sm text-gray-700 font-medium">우체국 방문 수거</p>
-                    <p className="text-xs text-gray-400">집배원이 직접 방문하여 수거</p>
+                    <p className="text-sm text-gray-700 font-medium">방문수거</p>
+                    <p className="text-xs text-gray-400">기사님이 방문해 가져갑니다. 박스 수만큼 운송장이 나옵니다</p>
                   </div>
                   <span className="text-sm font-bold text-gray-900">무료</span>
                 </div>

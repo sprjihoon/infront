@@ -49,6 +49,7 @@ import type { ItemCategory } from "@/lib/item-categories";
 import {
   PICKUP_BOX_SIZES,
   PICKUP_DEFAULT_SIZE,
+  PICKUP_MAX_BOX_COUNT,
   type PickupBoxSizeCode,
 } from "@/lib/epost/pickup-boxes";
 import { useFlowMode } from "@/lib/flow-mode";
@@ -147,6 +148,7 @@ function PickupPageInner() {
   const [specialsOpenKeys, setSpecialsOpenKeys] = useState<Set<string>>(new Set());
   const [showStep2FieldErrors, setShowStep2FieldErrors] = useState(false);
   const [boxSize, setBoxSize]           = useState<PickupBoxSizeCode>(PICKUP_DEFAULT_SIZE);
+  const [boxCount, setBoxCount]         = useState(1);
 
   const [result, setResult]             = useState<{
     parcel_id: string;
@@ -368,7 +370,7 @@ function PickupPageInner() {
       }
 
       const abortCtrl = new AbortController();
-      const abortTimer = setTimeout(() => abortCtrl.abort(), 55000);
+      const abortTimer = setTimeout(() => abortCtrl.abort(), Math.min(180000, 25000 + boxCount * 20000));
       let resp: Response;
       try {
         resp = await fetch("/api/pickup", {
@@ -386,7 +388,7 @@ function PickupPageInner() {
             pickup_address_id: resolved.savedId,
             pickup_date: pickupDate,
             pickup_notes: notes.trim() || undefined,
-            box_count: 1,
+            box_count: boxCount,
             box_size: boxSize,
             item_condition: itemCondition,
             pre_invoice_items: isAllSealed
@@ -571,8 +573,14 @@ function PickupPageInner() {
         )}
         <div className="w-full bg-gray-50 rounded-2xl p-5 mb-6 text-left space-y-3">
           <div>
-            <p className="text-xs text-gray-400">운송장번호</p>
-            <p className="text-base font-bold text-brand-600 tracking-widest">{result.tracking_no}</p>
+            <p className="text-xs text-gray-400">운송장번호{result.tracking_nos.length > 1 ? ` ${result.tracking_nos.length}장` : ""}</p>
+            <div className="space-y-1">
+              {(result.tracking_nos.length > 0 ? result.tracking_nos : [result.tracking_no]).map((no, index) => (
+                <p key={no} className="text-base font-bold text-brand-600 tracking-widest">
+                  {result.tracking_nos.length > 1 ? `${index + 1}. ` : ""}{no}
+                </p>
+              ))}
+            </div>
           </div>
           {result.post_office && (
             <div>
@@ -588,7 +596,7 @@ function PickupPageInner() {
           )}
         </div>
         <p className="text-xs text-gray-500 mb-6 leading-relaxed">
-          우체국 집배원이 방문 희망일에 맞춰 수거를 시도합니다. 일정이 바뀔 수 있습니다.<br />
+          방문 희망일에 맞춰 방문수거를 시도합니다. 일정이 바뀔 수 있습니다.<br />
           입고 완료 후 검수 결과를 알려드리겠습니다.
         </p>
         <button
@@ -627,7 +635,7 @@ function PickupPageInner() {
               </>
             ) : (
               <div>
-                <h1 className="text-base font-bold text-gray-900">우체국 수거 신청</h1>
+                <h1 className="text-base font-bold text-gray-900">방문수거 신청</h1>
                 {inboundPurpose === "storage" || inboundPurpose === "shipping" ? (
                   <p className="text-xs text-gray-400">
                     {inboundPurpose === "storage" ? "보관으로 접수합니다" : "국내와 해외 모두 보낼 수 있습니다"}
@@ -655,9 +663,11 @@ function PickupPageInner() {
       {loading && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 px-6">
           <div className="bg-white rounded-2xl px-6 py-5 shadow-xl max-w-sm w-full text-center">
-            <p className="text-sm font-bold text-gray-900">우체국 수거 접수 중</p>
+            <p className="text-sm font-bold text-gray-900">방문수거 접수 중</p>
             <p className="text-xs text-gray-500 mt-2 leading-relaxed">
-              30초 정도 걸릴 수 있습니다. 창을 닫거나 버튼을 다시 누르지 마세요.
+              {boxCount > 1
+                ? `박스 ${boxCount}개의 운송장을 받고 있습니다. 창을 닫거나 버튼을 다시 누르지 마세요.`
+                : "30초 정도 걸릴 수 있습니다. 창을 닫거나 버튼을 다시 누르지 마세요."}
             </p>
           </div>
         </div>
@@ -670,9 +680,9 @@ function PickupPageInner() {
           <div className="bg-brand-50 border border-brand-200 rounded-xl p-4 flex gap-3">
             <Truck className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-bold text-brand-800">우체국 반품 수거</p>
+              <p className="text-sm font-bold text-brand-800">방문수거</p>
               <p className="text-xs text-brand-600 mt-0.5 leading-relaxed">
-                우체국이 방문하여 물품을 수거합니다. 신청 1회당 박스 1개·운송장 1장이며, 박스가 여러 개면 각각 수거 신청해 주세요.
+                기사님이 주소로 방문해 박스를 가져갑니다. 한 번 신청에서 박스 수를 정하면 그 수만큼 운송장이 나옵니다.
               </p>
             </div>
           </div>
@@ -728,7 +738,7 @@ function PickupPageInner() {
                   <span className="text-red-500 text-xs font-semibold">*필수</span>
                 </div>
                 <p className="text-[11px] text-gray-400 mt-1 leading-relaxed">
-                  극소형~특대형(2/5/10/20/30kg · 세변의 합). 여러 박스는 각각 따로 신청해 주세요.
+                  극소형~특대형(2/5/10/20/30kg · 세변의 합). 박스 수만큼 운송장이 나옵니다.
                 </p>
               </div>
               <div className="px-4 py-4 bg-gray-50">
@@ -758,6 +768,33 @@ function PickupPageInner() {
                       </div>
                     </button>
                   ))}
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5">
+                  <div>
+                    <p className="text-sm font-bold text-gray-800">박스 수</p>
+                    <p className="text-[11px] text-gray-400">1~{PICKUP_MAX_BOX_COUNT}개. 개수만큼 운송장을 받습니다</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      aria-label="박스 수 줄이기"
+                      disabled={boxCount <= 1}
+                      onClick={() => setBoxCount((count) => Math.max(1, count - 1))}
+                      className="w-8 h-8 rounded-lg border border-gray-200 text-gray-700 font-bold disabled:opacity-30"
+                    >
+                      −
+                    </button>
+                    <span className="w-6 text-center text-sm font-bold text-gray-900">{boxCount}</span>
+                    <button
+                      type="button"
+                      aria-label="박스 수 늘리기"
+                      disabled={boxCount >= PICKUP_MAX_BOX_COUNT}
+                      onClick={() => setBoxCount((count) => Math.min(PICKUP_MAX_BOX_COUNT, count + 1))}
+                      className="w-8 h-8 rounded-lg border border-gray-200 text-gray-700 font-bold disabled:opacity-30"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1134,7 +1171,7 @@ function PickupPageInner() {
                     </div>
                     <div>
                       <p className="text-[10px] text-gray-400 font-semibold">박스</p>
-                      <p className="text-gray-800">{selectedBox?.label ?? boxSize}</p>
+                      <p className="text-gray-800">{selectedBox?.label ?? boxSize} · {boxCount}개</p>
                     </div>
                   </div>
                   <div>
@@ -1373,7 +1410,8 @@ function PickupPageInner() {
               </div>
               <ul className="space-y-1.5">
                 {[
-                  "수거 후 물품이 인프론트 물류센터로 입고됩니다.",
+                  "한 번 신청에서 박스 수를 정하면 그 수만큼 운송장이 나옵니다.",
+                  "방문수거 후 물품이 인프론트 물류센터로 입고됩니다.",
                   "입고 후 검수(사진·영상)를 진행하고 결과를 알려드립니다.",
                   "국제 배송비는 실측 무게 확인 후 견적을 안내해드립니다.",
                   "발송 불가 물품(위험물, 반출금지 등)은 입고 거절될 수 있습니다.",

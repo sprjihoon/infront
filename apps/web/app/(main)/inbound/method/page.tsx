@@ -38,8 +38,8 @@ function MethodInner() {
           <div className="flex items-center gap-4 px-5 py-5">
             <Image src="/icons/inbound-pickup.png" alt="" width={72} height={72} className="object-contain shrink-0" />
             <div className="flex-1">
-              <p className="text-base font-bold text-gray-900">수거해 주세요</p>
-              <p className="text-sm text-gray-500 mt-1">주소와 희망일을 정합니다</p>
+              <p className="text-base font-bold text-gray-900">방문수거</p>
+              <p className="text-sm text-gray-500 mt-1">주소, 희망일, 박스 수를 정합니다. 박스 수만큼 운송장이 나옵니다</p>
             </div>
             <ChevronRight size={18} className="text-gray-300" />
           </div>

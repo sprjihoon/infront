@@ -123,7 +123,7 @@ export function getParcelDisplaySummary(
     case "PRE_REGISTERED":
       return { ...incomingBase, subtitle: trackingSubtitle(parcel.tracking_last_event, "센터 도착 전 · 택배 배송 대기") };
     case "PENDING_PICKUP":
-      return { ...incomingBase, subtitle: "우체국 수거 예약 · 집배원 방문 예정" };
+      return { ...incomingBase, subtitle: "방문수거 예약 · 기사 방문 예정" };
     case "PICKED_UP":
       return { ...incomingBase, subtitle: trackingSubtitle(parcel.tracking_last_event, "수거 완료 · 센터로 이동 중") };
     case "INBOUND":

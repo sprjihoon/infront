@@ -1,4 +1,8 @@
-import { normalizeEpostPhone, sanitizeEpostPlainField } from './client';
+import {
+  EPOST_CONTRACT_COMP_NM,
+  normalizeEpostPhone,
+  sanitizeEpostPlainField,
+} from './client';
 
 /**
  * 우체국 반품소포(수거) 도착지 — modo CENTER_* 와 동일
@@ -13,11 +17,21 @@ import { normalizeEpostPhone, sanitizeEpostPlainField } from './client';
 export const EPOST_CENTER_API_ADDR2 = '없음';
 
 export const EPOST_CENTER_DEFAULTS = {
-  ordNm: '인프론트',
+  ordNm: EPOST_CONTRACT_COMP_NM,
   zip: '41142',
   addr1: '대구광역시 동구 동촌로 1',
   addr2: '동대구우체국 2층 소포실',
 } as const;
+
+/** 빈 값·다른 계약명·깨진 한글은 인프론트 계약명으로 바꾼다. */
+export function springCenterName(value?: string | null): string {
+  const name = (value ?? '').trim();
+  const questionMarks = name.match(/\?/g)?.length ?? 0;
+  if (!name || name.includes('스프링풀필먼트') || questionMarks >= 2 || !/[가-힣]/.test(name)) {
+    return EPOST_CONTRACT_COMP_NM;
+  }
+  return name;
+}
 
 /** Vercel env 한글 깨짐(?????)·Latin-1 깨짐 시 계약 기본 주소로 대체 */
 export function sanitizeCenterAddr1(addr1: string): string {
@@ -55,13 +69,13 @@ export function sanitizeCenterAddr2(addr2: string): string {
 export function resolveInfrontCenterFromEnv(env: NodeJS.ProcessEnv = process.env) {
   const rawAddr1 = (env.INFRONT_CENTER_ADDR1 ?? EPOST_CENTER_DEFAULTS.addr1).trim();
   return {
-    ordNm: (env.INFRONT_CENTER_ORD_NM ?? EPOST_CENTER_DEFAULTS.ordNm).trim(),
+    ordNm: springCenterName(env.INFRONT_CENTER_ORD_NM ?? EPOST_CENTER_DEFAULTS.ordNm),
     zip: (env.INFRONT_CENTER_ZIPCODE ?? EPOST_CENTER_DEFAULTS.zip).replace(/\D/g, ''),
     addr1: sanitizeCenterAddr1(rawAddr1),
     addr2: sanitizeCenterAddr2(
       sanitizeEpostPlainField((env.INFRONT_CENTER_ADDR2 ?? EPOST_CENTER_DEFAULTS.addr2).trim()),
     ),
     phone: normalizeEpostPhone(env.INFRONT_CENTER_PHONE ?? ''),
-    displayName: env.INFRONT_CENTER_NAME ?? EPOST_CENTER_DEFAULTS.ordNm,
+    displayName: springCenterName(env.INFRONT_CENTER_NAME ?? EPOST_CENTER_DEFAULTS.ordNm),
   };
 }

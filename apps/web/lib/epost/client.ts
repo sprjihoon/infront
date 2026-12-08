@@ -8,7 +8,18 @@ import type { InsertOrderParams, InsertOrderResponse, GetResInfoParams, GetResIn
 export type { GetResInfoResponse };
 
 const EPOST_BASE_URL = 'https://ship.epost.go.kr';
-const OFFICE_SER = '260537802'; // 공급지코드 (인프론트)
+/** 인프론트 공급지코드. 스프링풀필먼트(260940699)가 들어오면 이 값으로 바꾼다. */
+export const EPOST_OFFICE_SER = '260537802';
+const EPOST_OTHER_OFFICE_SER = '260940699';
+export const EPOST_CONTRACT_COMP_NM = '인프론트';
+
+export function resolveEpostOfficeSer(raw?: string | null): string {
+  const fromArg = String(raw ?? '').replace(/\D/g, '');
+  const fromEnv = String(process.env.EPOST_OFFICE_SER ?? '').replace(/\D/g, '');
+  const digits = fromArg || fromEnv;
+  if (!digits || digits === EPOST_OTHER_OFFICE_SER) return EPOST_OFFICE_SER;
+  return digits;
+}
 
 function getEnv(key: string) {
   return process.env[key] ?? '';
@@ -66,7 +77,7 @@ export function isValidPickupAddressDetail(detail?: string | null): boolean {
 export function validatePickupAddressDetail(detail?: string | null): string | null {
   const trimmed = (detail ?? '').trim();
   if (!trimmed) {
-    return '상세주소(동·호수, 층)를 입력해주세요. 우체국 수거에 필요합니다.';
+    return '상세주소(동·호수, 층)를 입력해주세요. 방문수거에 필요합니다.';
   }
   if (trimmed.length < EPOST_PICKUP_DETAIL_MIN_LEN) {
     if (/^\d$/.test(trimmed)) {
@@ -233,8 +244,8 @@ export function formatEpostOrderNo(prefix = 'SPB', seq = 1): string {
   return truncateUtf8Bytes(raw, EPOST_ORDER_NO_MAX_BYTES);
 }
 
-/** 우체국 API — ordCompNm 실측 12byte 초과 시 regData 필드 밀림 */
-const EPOST_ORD_COMP_NM_MAX_BYTES = 12;
+/** ordCompNm 은 계약명 인프론트(12byte)가 잘리지 않게 100byte */
+const EPOST_ORD_COMP_NM_MAX_BYTES = 100;
 const EPOST_ADDR_MAX_BYTES = 100;
 /** 매뉴얼 orderNo 50byte — 파서 밀림 방지 위해 더 짧게 유지 */
 const EPOST_ORDER_NO_MAX_BYTES = 30;
@@ -274,6 +285,9 @@ function sanitizeInsertOrderBody(body: Record<string, unknown>) {
     if (body.inqTelCn != null && body.inqTelCn !== '') {
       body.inqTelCn = requireEpostPhone(String(body.inqTelCn), '문의전화(inqTelCn)');
     }
+    body.ordCompNm = EPOST_CONTRACT_COMP_NM;
+    body.ordNm = truncateUtf8Bytes(EPOST_CONTRACT_COMP_NM, 40);
+    body.officeSer = resolveEpostOfficeSer(String(body.officeSer ?? ''));
   }
   if (typeof body.ordCompNm === 'string') {
     body.ordCompNm = truncateUtf8Bytes(
@@ -393,47 +407,47 @@ async function callEPost(
     const recZipPlain = (fields.recZip ?? '').trim();
     if (!/^\d{5}$/.test(recZipPlain)) {
       throw new Error(
-        `우체국 반품 수거 전송 오류: recZip="${recZipPlain || '(비어 있음)'}" — ` +
+        `방문수거 전송 오류: recZip="${recZipPlain || '(비어 있음)'}" — ` +
           '수거지 우편번호가 평문에 없거나 형식이 잘못되었습니다. 주소 검색으로 다시 저장해주세요.',
       );
     }
     const recAddr1Plain = (fields.recAddr1 ?? '').trim();
     if (recAddr1Plain.length < 2) {
       throw new Error(
-        `우체국 반품 수거 전송 오류: recAddr1="${recAddr1Plain || '(비어 있음)'}" — ` +
+        `방문수거 전송 오류: recAddr1="${recAddr1Plain || '(비어 있음)'}" — ` +
           '수거지 도로명 주소가 평문에 없습니다. 주소 검색으로 다시 저장해주세요.',
       );
     }
     const rec2 = (fields.recAddr2 ?? '').trim();
     if (!rec2 || rec2 === '없음' || rec2.length < EPOST_PICKUP_DETAIL_MIN_LEN) {
       throw new Error(
-        `우체국 반품 수거 전송 오류: recAddr2="${rec2 || '(비어 있음)'}" — ` +
+        `방문수거 전송 오류: recAddr2="${rec2 || '(비어 있음)'}" — ` +
           '수거지 상세주소(동·호수·층)를 2글자 이상 입력해주세요.',
       );
     }
     if ('recMob' in fields) {
       throw new Error(
-        '우체국 반품 수거 전송 오류: recMob이 평문에 포함되어 있습니다. (필드 밀림 ERR-311 유발)',
+        '방문수거 전송 오류: recMob이 평문에 포함되어 있습니다. (필드 밀림 ERR-311 유발)',
       );
     }
     const ordMobPlain = (fields.ordMob ?? '').trim();
     if (ordMobPlain && !/^\d{9,12}$/.test(ordMobPlain)) {
       throw new Error(
-        `우체국 반품 수거 전송 오류: ordMob="${ordMobPlain}" — ` +
+        `방문수거 전송 오류: ordMob="${ordMobPlain}" — ` +
           'Vercel 환경변수 INFRONT_CENTER_PHONE을 숫자만(예: 01012345678) 확인해주세요.',
       );
     }
     const recTelPlain = (fields.recTel ?? '').trim();
     if (!recTelPlain || !/^\d{9,12}$/.test(recTelPlain)) {
       throw new Error(
-        `우체국 반품 수거 전송 오류: recTel="${recTelPlain || '(비어 있음)'}" — ` +
+        `방문수거 전송 오류: recTel="${recTelPlain || '(비어 있음)'}" — ` +
           '수거 연락처를 숫자만(예: 01012345678) 입력해주세요. 주소록에서 연락처를 다시 확인해주세요.',
       );
     }
     const inqTelPlain = (fields.inqTelCn ?? '').trim();
     if (inqTelPlain && !/^\d{9,12}$/.test(inqTelPlain)) {
       throw new Error(
-        `우체국 반품 수거 전송 오류: inqTelCn="${inqTelPlain}" — ` +
+        `방문수거 전송 오류: inqTelCn="${inqTelPlain}" — ` +
           '수거 연락처(inqTelCn)가 숫자가 아닙니다. 주소록 연락처를 확인해주세요.',
       );
     }
@@ -500,7 +514,7 @@ async function callEPost(
   // InsertOrder는 POST — regData를 URL에 포함하면 프록시 URL 길이 제한으로 잘릴 수 있음
   // GetResInfo/GetResCancelCmd 등은 GET 전용이므로 GET 유지
   // 매뉴얼: InsertOrder 인터페이스 REST(GET, POST)
-  const usePost = isInsertOrder;
+  const usePost = isInsertOrder || endpoint.includes('GetResCancelCmd');
   let postBody: string | undefined;
   if (usePost) {
     const bodyParams: Record<string, string> = { key: apiKey, regData: encrypted };
@@ -607,7 +621,7 @@ export async function insertOrder(params: InsertOrderParams): Promise<InsertOrde
     ...params,
     custNo,
     apprNo,
-    officeSer: params.officeSer ?? OFFICE_SER,
+    officeSer: resolveEpostOfficeSer(params.officeSer),
     weight,
     volume: Math.floor(typeof params.volume === 'number' && params.volume > 0 ? params.volume : 60),
     printYn: params.printYn ?? 'Y',

@@ -268,7 +268,7 @@ export default function PickupAddressPicker({ value, onChange, customerId }: Pro
                 </p>
               )}
               <p className="text-xs text-gray-400 mt-1">
-                우체국 수거 기사가 방문할 상세 위치입니다. 2글자 이상 입력 (숫자만 1개는 불가).
+                방문수거 기사가 찾을 상세 위치입니다. 2글자 이상 입력 (숫자만 1개는 불가).
               </p>
             </div>
           )}
@@ -448,7 +448,7 @@ export default function PickupAddressPicker({ value, onChange, customerId }: Pro
                       </p>
                     )}
                     <p className="text-xs text-gray-400 mt-1">
-                      우체국 수거에 필수 · 2글자 이상 (숫자만 1개는 불가)
+                      방문수거에 필수 · 2글자 이상 (숫자만 1개는 불가)
                     </p>
                   </div>
 
