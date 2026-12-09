@@ -91,13 +91,9 @@ export default function HomeClient() {
       </section>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link href="/inbound/method?purpose=shipping" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
-          <p className="text-sm font-bold text-gray-900">배송대행</p>
-          <p className="text-xs text-gray-500 mt-1">센터에 넣은 뒤 출고</p>
-        </Link>
-        <Link href="/inbound/method?purpose=shipping" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
-          <p className="text-sm font-bold text-gray-900">묶음배송</p>
-          <p className="text-xs text-gray-500 mt-1">센터에 모은 뒤 출고 때 묶음</p>
+        <Link href="/inbound/method?purpose=shipping" className="col-span-2 rounded-2xl bg-white px-3 py-3 shadow-sm">
+          <p className="text-sm font-bold text-gray-900">배송 접수</p>
+          <p className="text-xs text-gray-500 mt-1">센터에 모은 뒤, 국내·해외와 묶음은 출고할 때 고릅니다</p>
         </Link>
         <Link href="/shipping-calc" className="rounded-2xl bg-white px-3 py-3 shadow-sm">
           <p className="text-sm font-bold text-gray-900">요금 계산</p>

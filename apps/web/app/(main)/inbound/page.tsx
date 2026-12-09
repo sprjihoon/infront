@@ -39,7 +39,7 @@ export default function InboundPage() {
         </button>
         <div>
           <h1 className="text-base font-bold text-gray-900">접수</h1>
-          <p className="text-xs text-gray-400 mt-0.5">배송대행, 묶음배송, 장기보관 중 고릅니다</p>
+          <p className="text-xs text-gray-400 mt-0.5">보낼 물건은 배송 접수, 맡겨 둘 물건은 장기보관</p>
         </div>
       </div>
 
@@ -54,7 +54,7 @@ export default function InboundPage() {
           <div className="flex items-center gap-4 px-5 py-5">
             <Image
               src="/icons/shipping-overseas.png"
-              alt="배송대행"
+              alt="배송 접수"
               width={88}
               height={88}
               priority
@@ -62,37 +62,11 @@ export default function InboundPage() {
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1.5">
-                <p className="text-lg font-bold text-gray-900">배송대행</p>
+                <p className="text-lg font-bold text-gray-900">배송 접수</p>
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
-                받을 사람에게 보내는 물건입니다. 국내와 해외 모두 보낼 수 있습니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
-              </p>
-            </div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          disabled={opening !== null}
-          onClick={() => router.push("/inbound/method?purpose=shipping")}
-          className="w-full bg-white rounded-2xl border border-gray-100 hover:border-gray-300 active:scale-[0.98] transition-all shadow-sm text-left"
-        >
-          <div className="flex items-center gap-4 px-5 py-5">
-            <Image
-              src="/icon-box.png"
-              alt="묶음배송"
-              width={88}
-              height={88}
-              className="object-contain shrink-0"
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between mb-1.5">
-                <p className="text-lg font-bold text-gray-900">묶음배송</p>
-                <ChevronRight size={18} className="text-gray-400 shrink-0" />
-              </div>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                쇼핑몰 주문을 센터로 모읍니다. 국내와 해외 모두 보낼 수 있습니다. 수거, 직접 발송, 박스 신청으로 접수합니다.
+                가진 물건과 쇼핑몰 주문을 센터로 모읍니다. 국내와 해외, 하나와 묶음은 출고할 때 고릅니다.
               </p>
             </div>
           </div>
