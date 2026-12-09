@@ -7,7 +7,7 @@ import { Home, Package, Truck, Send, User } from "lucide-react";
 const TABS = [
   { href: "/home",      label: "홈",   icon: Home },
   { href: "/inbound",   label: "접수", icon: Truck },
-  { href: "/storage",   label: "보관", icon: Package },
+  { href: "/storage",   label: "보관함", icon: Package },
   { href: "/shipping",  label: "출고", icon: Send },
   { href: "/mypage",    label: "마이", icon: User },
 ];

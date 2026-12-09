@@ -66,7 +66,7 @@ export default function InboundPage() {
                 <ChevronRight size={18} className="text-gray-400 shrink-0" />
               </div>
               <p className="text-sm text-gray-500 leading-relaxed">
-                가진 물건과 쇼핑몰 주문을 센터로 모읍니다. 국내와 해외, 하나와 묶음은 출고할 때 고릅니다.
+                쇼핑몰에서 시킨 물건도, 직접 보내는 짐도 센터로 모읍니다. 국내와 해외, 하나와 묶음은 출고할 때 고릅니다.
               </p>
             </div>
           </div>
